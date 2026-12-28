@@ -759,6 +759,9 @@ function BalanceForecastInner({ widget }: BalanceForecastInnerProps) {
                       {showsTodayReferenceLine && (
                         <ReferenceLine
                           x={todayReferenceDate}
+                          // Rounding can put the first day just outside the
+                          // chart, which would drop the line
+                          ifOverflow="visible"
                           stroke={theme.reportsBlue}
                           strokeDasharray="4 4"
                           label={{

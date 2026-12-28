@@ -29,7 +29,7 @@ test.describe('Mobile Reports', () => {
   // it renders `TransactionTable`, which mounts its own provider internally.
   //
   // This starts at desktop width on purpose, mirroring the original report: the
-  // calendar widget is not on the default dashboard and "Add new widget" is
+  // calendar widget is not on the default dashboard and "Add widget" is
   // desktop-only, so the widget is added wide and then viewed narrow.
   test('transaction calendar renders its transaction list on a narrow viewport', async () => {
     const reportsPage = await navigation.goToReportsPage();

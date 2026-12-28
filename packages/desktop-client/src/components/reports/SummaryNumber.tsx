@@ -12,6 +12,7 @@ import { ReportCardValueSkeleton } from './ReportCardValueSkeleton';
 
 const FONT_SIZE_SCALE_FACTOR = 1.6;
 const CONTAINER_MARGIN = 8;
+const MAX_FONT_SIZE = 32;
 
 type SummaryNumberProps = {
   value: number;
@@ -36,8 +37,9 @@ export function SummaryNumber({
       : format(Math.abs(Math.round(value)), 'financial');
 
   displayAmount += suffix;
+  const signedAmount = value < 0 ? `-${displayAmount}` : displayAmount;
 
-  const fontSize = `min(${(FONT_SIZE_SCALE_FACTOR * 100) / displayAmount.length}cqi, calc(100cqb - ${CONTAINER_MARGIN * 2}px))`;
+  const fontSize = `min(${MAX_FONT_SIZE}px, ${(FONT_SIZE_SCALE_FACTOR * 100) / signedAmount.length}cqi, calc(100cqb - ${CONTAINER_MARGIN * 2}px))`;
 
   return (
     <>
@@ -54,7 +56,7 @@ export function SummaryNumber({
                   : t('Positive amount: {{amount}}', { amount: displayAmount })
           }
           style={{
-            alignItems: 'center',
+            alignItems: 'flex-start',
             flexGrow: 1,
             flexShrink: 1,
             width: '100%',
@@ -63,17 +65,14 @@ export function SummaryNumber({
             containerType: 'size',
             margin: `${CONTAINER_MARGIN}px 0`,
             justifyContent: 'center',
-            color: !isNumericValue
-              ? theme.reportsNumberNeutral
-              : value === 0
-                ? theme.reportsNumberNeutral
-                : value < 0
-                  ? theme.reportsNumberNegative
-                  : theme.reportsNumberPositive,
+            color: theme.pageText,
           }}
         >
-          <FinancialText aria-hidden="true" style={{ fontSize, lineHeight: 1 }}>
-            <PrivacyFilter>{displayAmount}</PrivacyFilter>
+          <FinancialText
+            aria-hidden="true"
+            style={{ fontSize, fontWeight: 700, lineHeight: 1 }}
+          >
+            <PrivacyFilter>{signedAmount}</PrivacyFilter>
           </FinancialText>
         </View>
       )}
