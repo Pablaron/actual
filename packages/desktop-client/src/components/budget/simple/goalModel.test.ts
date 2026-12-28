@@ -2,6 +2,7 @@ import type { CategoryEntity } from '@actual-app/core/types/models';
 
 import {
   allocateFunds,
+  getCategoryFunding,
   getCategoryGoal,
   getGoalStatus,
   getNextDueMonth,
@@ -181,6 +182,45 @@ describe('getGoalStatus', () => {
         balance: 10000,
       }),
     ).toEqual({ type: 'full' });
+  });
+});
+
+describe('getCategoryFunding', () => {
+  const target = { target: 40000, isBalanceTarget: false };
+
+  it('funds what is missing from the month', () => {
+    expect(
+      getCategoryFunding({ target, budgeted: 10000, toBudget: 90000 }),
+    ).toEqual({ missing: 30000, amount: 30000, budgeted: 10000 });
+  });
+
+  it('stops at the money left to budget', () => {
+    expect(
+      getCategoryFunding({ target, budgeted: 10000, toBudget: 5000 }),
+    ).toEqual({ missing: 30000, amount: 5000, budgeted: 10000 });
+  });
+
+  it('has nothing to fund when the goal is met or no money is left', () => {
+    expect(
+      getCategoryFunding({ target, budgeted: 40000, toBudget: 90000 }),
+    ).toBeNull();
+    expect(getCategoryFunding({ target, budgeted: 0, toBudget: 0 })).toBeNull();
+    expect(
+      getCategoryFunding({ target, budgeted: 0, toBudget: -100 }),
+    ).toBeNull();
+  });
+
+  it('leaves out categories without a monthly amount', () => {
+    expect(
+      getCategoryFunding({ target: undefined, budgeted: 0, toBudget: 100 }),
+    ).toBeNull();
+    expect(
+      getCategoryFunding({
+        target: { target: 40000, isBalanceTarget: true },
+        budgeted: 0,
+        toBudget: 90000,
+      }),
+    ).toBeNull();
   });
 });
 

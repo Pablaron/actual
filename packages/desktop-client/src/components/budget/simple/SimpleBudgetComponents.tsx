@@ -23,11 +23,13 @@ import { CellValueText } from '#components/spreadsheet/CellValue';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { envelopeBudget } from '#spreadsheet/bindings';
 
+import { FundCategoryButton } from './FundCategoryButton';
 import { getCategoryGoal } from './goalModel';
 import { GoalStatusText } from './GoalStatusText';
 import { GoalText } from './GoalText';
 import { SIMPLE_CELL_PADDING, SIMPLE_GOAL_FLEX } from './layout';
 import { useSimpleBudget } from './SimpleBudgetContext';
+import { useCategoryFunding } from './useCategoryFunding';
 
 const AMOUNT_COLUMNS = 3;
 
@@ -47,6 +49,8 @@ function SimpleExpenseCategoryMonth(props: CategoryMonthProps) {
   const balance =
     useEnvelopeSheetValue(envelopeBudget.catBalance(category.id)) ?? 0;
   const categoryGoal = getCategoryGoal(category);
+  const target = goalTargets[category.id];
+  const funding = useCategoryFunding({ month, target, budgeted });
   const isOpen = goalCategoryId === category.id;
   const hasGoal = categoryGoal.type !== 'none';
 
@@ -57,7 +61,11 @@ function SimpleExpenseCategoryMonth(props: CategoryMonthProps) {
         style={{
           flex: SIMPLE_GOAL_FLEX,
           minWidth: 0,
-          justifyContent: 'center',
+          flexDirection: 'row',
+          // The button moves below the goal when they don't fit side by side.
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          alignContent: 'center',
           borderTop: `1px solid ${theme.tableBorder}`,
           borderBottom: `1px solid ${theme.tableBorder}`,
         }}
@@ -72,8 +80,10 @@ function SimpleExpenseCategoryMonth(props: CategoryMonthProps) {
             flexWrap: 'wrap',
             gap: '0 10px',
             lineHeight: '16px',
-            width: '100%',
-            padding: '4px 6px',
+            flex: '1 1 auto',
+            minWidth: 0,
+            maxWidth: '100%',
+            padding: funding ? '2px 6px' : '4px 6px',
             fontSize: 13,
             backgroundColor: isOpen ? theme.accentSubtle : undefined,
             color: hasGoal ? theme.tableText : theme.pageTextLight,
@@ -88,15 +98,25 @@ function SimpleExpenseCategoryMonth(props: CategoryMonthProps) {
           >
             <GoalText categoryGoal={categoryGoal} month={month} />
           </Text>
-          <Text style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
-            <GoalStatusText
-              categoryGoal={categoryGoal}
-              target={goalTargets[category.id]}
-              budgeted={budgeted}
-              balance={balance}
-            />
-          </Text>
+          {!funding && (
+            <Text style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
+              <GoalStatusText
+                categoryGoal={categoryGoal}
+                target={target}
+                budgeted={budgeted}
+                balance={balance}
+              />
+            </Text>
+          )}
         </Button>
+        {funding && (
+          <FundCategoryButton
+            category={category}
+            month={month}
+            funding={funding}
+            style={{ marginLeft: 6 }}
+          />
+        )}
       </View>
       <View
         style={{

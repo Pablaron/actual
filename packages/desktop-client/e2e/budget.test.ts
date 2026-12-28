@@ -103,17 +103,39 @@ test.describe('Budget', () => {
     const budgetedBefore = await row.getByTestId('budget').innerText();
 
     await budgetPage.setMonthlyGoal('Savings', '500');
-    await expect(row.getByTestId('goal')).toContainText('to fund');
+    await expect(row.getByTestId('goal')).toContainText('Fund');
 
     await page.getByRole('button', { name: /^Fund goals/ }).click();
-    await expect(row.getByTestId('goal')).not.toContainText('to fund');
+    await expect(row.getByTestId('goal')).not.toContainText('Fund');
     await expect(row.getByTestId('budget')).not.toHaveText(budgetedBefore);
 
     await expect(page.getByText(/^Goals funded with/)).toBeVisible();
     // The newest message comes first and is the only one that takes clicks.
     await page.getByRole('button', { name: 'Undo' }).first().click();
     await expect(row.getByTestId('budget')).toHaveText(budgetedBefore);
-    await expect(row.getByTestId('goal')).toContainText('to fund');
+    await expect(row.getByTestId('goal')).toContainText('Fund');
+  });
+
+  test('funds one category from its row and undoes it', async () => {
+    // Cover the demo's overspending and leave money to budget.
+    await budgetPage.setBudgetedAmount('Clothing', '90');
+    await budgetPage.setBudgetedAmount('Mortgage', '0');
+    await budgetPage.setBudgetedAmount('Savings', '100');
+    const row = budgetPage.budgetTable
+      .getByTestId('row')
+      .filter({ hasText: 'Savings' })
+      .first();
+    await budgetPage.setMonthlyGoal('Savings', '500');
+
+    await row.getByRole('button', { name: 'Fund 400.00' }).click();
+    await expect(row.getByTestId('budget')).toHaveText('500.00');
+    await expect(row.getByTestId('fund-category')).toHaveCount(0);
+
+    await expect(page.getByText('Savings funded with 400.00.')).toBeVisible();
+    // The newest message comes first and is the only one that takes clicks.
+    await page.getByRole('button', { name: 'Undo' }).first().click();
+    await expect(row.getByTestId('budget')).toHaveText('100.00');
+    await expect(row.getByTestId('fund-category')).toBeVisible();
   });
 
   test('sets a goal that fills a category up to a balance', async () => {

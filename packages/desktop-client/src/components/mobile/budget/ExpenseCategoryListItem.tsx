@@ -494,6 +494,7 @@ export function ExpenseCategoryListItem({
         {budgetType === 'envelope' ? (
           <SimpleExpenseCategoryRow
             category={category}
+            month={month}
             onOpenCategory={onOpenCategory}
             onOpenBalanceMenu={onOpenBalanceMenu}
           />
