@@ -21,7 +21,6 @@ import { t } from 'i18next';
 import { BalanceWithCarryover } from '#components/budget/BalanceWithCarryover';
 import { GoalStatus } from '#components/budget/GoalStatus';
 import { makeAmountGrey } from '#components/budget/util';
-import { NotesButton } from '#components/NotesButton';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
 import { Field, SheetCell } from '#components/table';
 import type { SheetCellProps } from '#components/table';
@@ -266,104 +265,87 @@ export const CategoryMonth = memo(function CategoryMonth({
         }}
       >
         {!editing && (
-          <>
-            <View
+          <View
+            className={`hover-expand ${menuOpen ? 'force-visible' : ''}`}
+            style={{
+              flexDirection: 'row',
+              flexShrink: 0,
+              paddingLeft: 3,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderTopWidth: 1,
+              borderBottomWidth: 1,
+              borderColor: theme.tableBorder,
+            }}
+          >
+            <Button
+              ref={triggerRef}
+              variant="bare"
+              onPress={() => setMenuOpen(true)}
               style={{
-                paddingLeft: 3,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderTopWidth: 1,
-                borderBottomWidth: 1,
-                borderColor: theme.tableBorder,
+                padding: 3,
               }}
             >
-              <NotesButton
-                id={`${category.id}-${month}`}
-                defaultColor={theme.pageTextLight}
+              <SvgCheveronDown
+                width={14}
+                height={14}
+                className="hover-visible"
               />
-            </View>
-            <View
-              className={`hover-expand ${menuOpen ? 'force-visible' : ''}`}
-              style={{
-                flexDirection: 'row',
-                flexShrink: 0,
-                paddingLeft: 3,
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderTopWidth: 1,
-                borderBottomWidth: 1,
-                borderColor: theme.tableBorder,
-              }}
+            </Button>
+
+            <Popover
+              triggerRef={triggerRef}
+              isOpen={menuOpen}
+              onOpenChange={() => setMenuOpen(false)}
+              placement="bottom start"
             >
-              <Button
-                ref={triggerRef}
-                variant="bare"
-                onPress={() => setMenuOpen(true)}
-                style={{
-                  padding: 3,
+              <BudgetMenu
+                onCopyLastMonthAverage={() => {
+                  onMenuAction(month, 'copy-single-last', {
+                    category: category.id,
+                  });
+                  showUndoNotification({
+                    message: t(`Budget set to last month's budget.`),
+                  });
                 }}
-              >
-                <SvgCheveronDown
-                  width={14}
-                  height={14}
-                  className="hover-visible"
-                />
-              </Button>
+                onSetMonthsAverage={numberOfMonths => {
+                  if (
+                    numberOfMonths !== 3 &&
+                    numberOfMonths !== 6 &&
+                    numberOfMonths !== 12
+                  ) {
+                    return;
+                  }
 
-              <Popover
-                triggerRef={triggerRef}
-                isOpen={menuOpen}
-                onOpenChange={() => setMenuOpen(false)}
-                placement="bottom start"
-              >
-                <BudgetMenu
-                  onCopyLastMonthAverage={() => {
-                    onMenuAction(month, 'copy-single-last', {
-                      category: category.id,
-                    });
-                    showUndoNotification({
-                      message: t(`Budget set to last month's budget.`),
-                    });
-                  }}
-                  onSetMonthsAverage={numberOfMonths => {
-                    if (
-                      numberOfMonths !== 3 &&
-                      numberOfMonths !== 6 &&
-                      numberOfMonths !== 12
-                    ) {
-                      return;
-                    }
-
-                    onMenuAction(month, `set-single-${numberOfMonths}-avg`, {
-                      category: category.id,
-                    });
-                    showUndoNotification({
-                      message: t(
-                        'Budget set to {{numberOfMonths}}-month average.',
-                        { numberOfMonths },
-                      ),
-                    });
-                  }}
-                  onApplyBudgetTemplate={() => {
-                    onMenuAction(month, 'apply-single-category-template', {
-                      category: category.id,
-                    });
-                    showUndoNotification({
-                      message: t(`Budget template applied.`),
-                    });
-                  }}
-                  onCopyUntilYearEnd={() => {
-                    onMenuAction(month, 'copy-until-year-end', {
-                      category: category.id,
-                    });
-                    showUndoNotification({
-                      message: t(`Budget copied until year end.`),
-                    });
-                  }}
-                />
-              </Popover>
-            </View>
-          </>
+                  onMenuAction(month, `set-single-${numberOfMonths}-avg`, {
+                    category: category.id,
+                  });
+                  showUndoNotification({
+                    message: t(
+                      'Budget set to {{numberOfMonths}}-month average.',
+                      { numberOfMonths },
+                    ),
+                  });
+                }}
+                onApplyBudgetTemplate={() => {
+                  onMenuAction(month, 'apply-single-category-template', {
+                    category: category.id,
+                  });
+                  showUndoNotification({
+                    message: t(`Budget template applied.`),
+                  });
+                }}
+                onCopyUntilYearEnd={() => {
+                  onMenuAction(month, 'copy-until-year-end', {
+                    category: category.id,
+                  });
+                  showUndoNotification({
+                    message: t(`Budget copied until year end.`),
+                  });
+                }}
+              />
+            </Popover>
+          </View>
         )}
         <TrackingSheetCell
           name="budget"

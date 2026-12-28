@@ -2,7 +2,6 @@ import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import type { CategoryEntity } from '@actual-app/core/types/models/category';
 
-import { NotesButton } from '#components/NotesButton';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useNotes } from '#hooks/useNotes';
 
@@ -35,18 +34,6 @@ export const SidebarCategoryButtons = ({
           />
         </View>
       )}
-      <View style={{ flexShrink: 0 }}>
-        <NotesButton
-          id={category.id}
-          style={dragging ? { color: 'currentColor' } : undefined}
-          defaultColor={theme.pageTextLight}
-          showPlaceholder={
-            !goalsShown &&
-            isGoalTemplatesUIEnabled &&
-            (!!category.goal_def?.length || !!category.cleanup_def?.length)
-          }
-        />
-      </View>
     </>
   );
 };
