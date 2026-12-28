@@ -50,6 +50,8 @@ type MobilePageHeaderProps = {
   rightContent?: ReactNode;
   /** Gives the title more room, for a title with its own buttons. */
   hasWideTitle?: boolean;
+  /** Shows the title large at the start of the header, with no left content. */
+  hasLargeTitle?: boolean;
 };
 
 export function MobilePageHeader({
@@ -58,6 +60,7 @@ export function MobilePageHeader({
   leftContent,
   rightContent,
   hasWideTitle = false,
+  hasLargeTitle = false,
 }: MobilePageHeaderProps) {
   const sideWidth = hasWideTitle ? '20%' : '25%';
   const titleWidth = hasWideTitle ? '60%' : '50%';
@@ -83,35 +86,49 @@ export function MobilePageHeader({
         ...style,
       }}
     >
-      <View
-        style={{
-          flexBasis: sideWidth,
-          justifyContent: 'flex-start',
-          flexDirection: 'row',
-        }}
-      >
-        {leftContent}
-      </View>
+      {!hasLargeTitle && (
+        <View
+          style={{
+            flexBasis: sideWidth,
+            justifyContent: 'flex-start',
+            flexDirection: 'row',
+          }}
+        >
+          {leftContent}
+        </View>
+      )}
       <h1
         style={{
-          textAlign: 'center',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexDirection: 'row',
-          flexBasis: titleWidth,
-          fontSize: 17,
-          fontWeight: 500,
-          overflowY: 'auto',
-          display: 'flex',
           margin: 0,
           padding: 0,
+          ...(hasLargeTitle
+            ? {
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                flex: 1,
+                paddingLeft: 20,
+                fontSize: 24,
+                fontWeight: 700,
+              }
+            : {
+                textAlign: 'center',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'row',
+                flexBasis: titleWidth,
+                fontSize: 17,
+                fontWeight: 500,
+                overflowY: 'auto',
+                display: 'flex',
+              }),
         }}
       >
         {title}
       </h1>
       <View
         style={{
-          flexBasis: sideWidth,
+          flexBasis: hasLargeTitle ? 'auto' : sideWidth,
           justifyContent: 'flex-end',
           flexDirection: 'row',
         }}

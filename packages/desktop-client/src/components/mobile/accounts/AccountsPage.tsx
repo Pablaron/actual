@@ -27,7 +27,6 @@ import { css } from '@emotion/css';
 
 import { useMoveAccountMutation, useSyncAndDownloadMutation } from '#accounts';
 import { isAccountFailedSync } from '#accounts/syncStatus';
-import { makeAmountFullStyle } from '#components/budget/util';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { PullToRefresh } from '#components/mobile/PullToRefresh';
 import { MobilePageHeader, Page } from '#components/Page';
@@ -41,17 +40,34 @@ import { useDispatch, useSelector } from '#redux';
 import type { Binding, SheetFields } from '#spreadsheet';
 import * as bindings from '#spreadsheet/bindings';
 
-const ROW_HEIGHT = 60;
+const ROW_HEIGHT = 54;
+const CARD_MARGIN = 12;
+const CARD_PADDING = 16;
 
 // Virtual account id for the all-accounts transaction list (/accounts/all)
 export const ALL_ACCOUNTS_ID = 'all';
+
+const cardStyle = {
+  backgroundColor: theme.tableBackground,
+  border: `1px solid ${theme.tableBorder}`,
+  borderRadius: 14,
+} satisfies CSSProperties;
+
+function balanceStyle(value: number | string | null) {
+  return {
+    fontSize: 16,
+    fontWeight: 600,
+    color: Number(value) < 0 ? theme.numberNegative : theme.pageText,
+  } satisfies CSSProperties;
+}
 
 type AccountHeaderProps<SheetFieldName extends SheetFields<'account'>> = {
   id: string;
   name: string;
   amount: Binding<'account', SheetFieldName>;
   style?: CSSProperties;
-  showCheveronDown?: boolean;
+  isCard?: boolean;
+  isExpanded?: boolean;
   onPress?: () => void;
 };
 
@@ -60,13 +76,14 @@ function AccountHeader<SheetFieldName extends SheetFields<'account'>>({
   name,
   amount,
   style = {},
-  showCheveronDown = false,
+  isCard = false,
+  isExpanded,
   onPress,
 }: AccountHeaderProps<SheetFieldName>) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const Cheveron = showCheveronDown ? SvgCheveronDown : SvgCheveronRight;
+  const Cheveron = isExpanded ? SvgCheveronDown : SvgCheveronRight;
 
   return (
     <Button
@@ -74,10 +91,16 @@ function AccountHeader<SheetFieldName extends SheetFields<'account'>>({
       aria-label={t('View {{name}} transactions', { name })}
       onPress={onPress ? onPress : () => navigate(`/accounts/${id}`)}
       style={{
-        height: ROW_HEIGHT,
-        width: '100%',
-        padding: '0 18px',
-        color: theme.pageTextLight,
+        margin: `0 ${CARD_MARGIN}px`,
+        padding: `0 ${CARD_PADDING}px`,
+        ...(isCard
+          ? {
+              ...cardStyle,
+              height: ROW_HEIGHT,
+              flexShrink: 0,
+              color: theme.pageText,
+            }
+          : { height: 44, color: theme.pageTextLight }),
         ...style,
       }}
       // to match the feel of the other account buttons
@@ -91,24 +114,26 @@ function AccountHeader<SheetFieldName extends SheetFields<'account'>>({
       ])}
     >
       <View style={{ flex: 1, alignItems: 'center', flexDirection: 'row' }}>
-        <Text size="extra-large" data-testid="name">
+        <Text style={{ fontSize: isCard ? 16 : 14 }} data-testid="name">
           {name}
         </Text>
-        <Cheveron
-          style={{
-            flexShrink: 0,
-            color: theme.pageTextLight,
-            marginLeft: 5,
-          }}
-          width={styles.text.fontSize}
-          height={styles.text.fontSize}
-        />
+        {isExpanded != null && (
+          <Cheveron
+            style={{
+              flexShrink: 0,
+              color: theme.pageTextLight,
+              marginLeft: 5,
+            }}
+            width={14}
+            height={14}
+          />
+        )}
       </View>
       <CellValue binding={amount} type="financial">
         {props => (
           <CellValueText<'account', SheetFieldName>
             {...props}
-            style={{ ...styles.text }}
+            style={isCard ? balanceStyle(props.value) : { fontSize: 14 }}
           />
         )}
       </CellValue>
@@ -164,7 +189,7 @@ function AccountListItem({
             backgroundColor: theme.tableBackground,
             border: 'none',
             borderRadius: 0,
-            paddingLeft: 8,
+            padding: `0 ${CARD_PADDING}px`,
           }}
           data-testid="account-list-item"
           onPress={() => onSelect(account)}
@@ -176,27 +201,27 @@ function AccountListItem({
               flexDirection: 'row',
             }}
           >
-            <View
-              style={{
-                backgroundColor: isPending
-                  ? theme.sidebarItemBackgroundPending
-                  : isFailed
-                    ? theme.sidebarItemBackgroundFailed
-                    : theme.sidebarItemBackgroundPositive,
-                marginRight: '6px',
-                width: 8,
-                flexShrink: 0,
-                height: 8,
-                borderRadius: 8,
-                opacity: isConnected ? 1 : 0,
-              }}
-            />
+            {isConnected && (
+              <View
+                style={{
+                  backgroundColor: isPending
+                    ? theme.sidebarItemBackgroundPending
+                    : isFailed
+                      ? theme.sidebarItemBackgroundFailed
+                      : theme.sidebarItemBackgroundPositive,
+                  marginRight: 8,
+                  width: 8,
+                  flexShrink: 0,
+                  height: 8,
+                  borderRadius: 8,
+                }}
+              />
+            )}
             <TextOneLine
               style={{
-                ...styles.text,
-                fontSize: 17,
-                fontWeight: 600,
-                color: isUpdated ? theme.mobileAccountText : theme.pillText,
+                fontSize: 16,
+                fontWeight: isUpdated ? 700 : 400,
+                color: isUpdated ? theme.mobileAccountText : theme.pageText,
               }}
               data-testid="account-name"
             >
@@ -207,14 +232,7 @@ function AccountListItem({
             {props => (
               <CellValueText<'account', 'balance'>
                 {...props}
-                style={{
-                  fontSize: 16,
-                  ...makeAmountFullStyle(props.value, {
-                    positiveColor: theme.numberPositive,
-                    negativeColor: theme.numberNegative,
-                    zeroColor: theme.numberNeutral,
-                  }),
-                }}
+                style={balanceStyle(props.value)}
                 data-testid="account-balance"
               />
             )}
@@ -338,6 +356,7 @@ function AllAccountList({
       header={
         <MobilePageHeader
           title={t('Accounts')}
+          hasLargeTitle
           rightContent={
             <Button
               variant="bare"
@@ -364,6 +383,8 @@ function AllAccountList({
               id={ALL_ACCOUNTS_ID}
               name={t('All accounts')}
               amount={getAllAccountsBalance()}
+              isCard
+              style={{ marginTop: 10, marginBottom: 4 }}
             />
             {onBudgetAccounts.length > 0 && (
               <AccountHeader
@@ -397,8 +418,8 @@ function AllAccountList({
                 name={t('Closed')}
                 onPress={onToggleClosedAccounts}
                 amount={getClosedAccountsBalance()}
-                style={{ marginTop: 30 }}
-                showCheveronDown={showClosedAccounts}
+                style={{ marginTop: 10 }}
+                isExpanded={!!showClosedAccounts}
               />
             )}
             {showClosedAccounts && (
@@ -512,9 +533,8 @@ const AccountList = forwardRef<HTMLDivElement, AccountListProps>(
         style={{
           display: 'flex',
           flexDirection: 'column',
-          margin: '0 8px',
-          border: `1px solid ${theme.tableBorder}`,
-          borderRadius: 8,
+          margin: `0 ${CARD_MARGIN}px`,
+          ...cardStyle,
           overflow: 'hidden',
         }}
       >
