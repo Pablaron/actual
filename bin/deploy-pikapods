@@ -1,0 +1,39 @@
+#!/bin/bash
+# Uploads the built web app to a PikaPods pod whose /data/config.json sets
+# "webRoot" to /data/fork-web. Only that folder is written to.
+set -euo pipefail
+
+: "${PIKAPODS_HOST:?is not set}" "${PIKAPODS_USER:?is not set}" "${PIKAPODS_PASSWORD:?is not set}"
+port="${PIKAPODS_PORT:-22}"
+build="$(cd "$(dirname "$0")/../packages/desktop-client/build" && pwd)"
+# Published at https://help.pikapods.com/manage/files
+expected="${PIKAPODS_FINGERPRINT:-SHA256:NxFGy3MAKP6FlZQS3QlOf7FWmxhNUQcD8u4PGWpOJ4M}"
+remote=data/fork-web
+
+test -s "$build/index.html"
+work="$(mktemp -d)"
+
+ssh-keyscan -p "$port" -t ed25519 "$PIKAPODS_HOST" >"$work/known_hosts" 2>/dev/null
+actual="$(ssh-keygen -lf "$work/known_hosts" | awk '{print $2}')"
+if [ "$actual" != "$expected" ]; then
+  echo "Server fingerprint '$actual' is not the expected one" >&2
+  exit 1
+fi
+
+# Entry points go up after the files they load, and old files are removed last,
+# so the app stays usable during an upload.
+export LFTP_PASSWORD="$PIKAPODS_PASSWORD"
+lftp <<EOF
+set cmd:fail-exit yes
+set net:max-retries 3
+set net:timeout 30
+set sftp:auto-confirm no
+set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$work/known_hosts -o HostKeyAlgorithms=ssh-ed25519 -o PubkeyAuthentication=no"
+open --env-password -u "$PIKAPODS_USER" -p $port "sftp://$PIKAPODS_HOST"
+cd $remote
+mirror -R -x '\.map$' -X index.html -X sw.js "$build" .
+put -O . "$build/sw.js"
+put -O . "$build/index.html"
+mirror -R --delete -x '\.map$' "$build" .
+EOF
+echo "Uploaded to $remote"
