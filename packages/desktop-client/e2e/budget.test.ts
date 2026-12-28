@@ -109,9 +109,26 @@ test.describe('Budget', () => {
     await expect(row.getByTestId('goal')).not.toContainText('to fund');
     await expect(row.getByTestId('budget')).not.toHaveText(budgetedBefore);
 
-    await page.getByRole('button', { name: 'Undo' }).last().click();
+    // The newest message comes first and is the only one that takes clicks.
+    await page.getByRole('button', { name: 'Undo' }).first().click();
     await expect(row.getByTestId('budget')).toHaveText(budgetedBefore);
     await expect(row.getByTestId('goal')).toContainText('to fund');
+  });
+
+  test('sets a goal that fills a category up to a balance', async () => {
+    const row = budgetPage.budgetTable
+      .getByTestId('row')
+      .filter({ hasText: 'Savings' })
+      .first();
+    await row.getByTestId('goal').getByRole('button').click();
+
+    const panel = page.getByTestId('goal-panel');
+    await panel.getByLabel('Goal', { exact: true }).click();
+    await page.getByRole('button', { name: 'Fill up to a balance' }).click();
+    await panel.getByLabel('Fill up to').fill('300');
+    await panel.getByRole('button', { name: /^(Only set|Set) goal$/ }).click();
+
+    await expect(row.getByTestId('goal')).toContainText('Fill up to 300.00');
   });
 });
 

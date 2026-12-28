@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import * as monthUtils from '@actual-app/core/shared/months';
+import { amountToInteger } from '@actual-app/core/shared/util';
 
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';
@@ -27,6 +28,9 @@ export function GoalText({ categoryGoal, month }: GoalTextProps) {
   if (categoryGoal.type === 'advanced') {
     return t('Custom goal');
   }
+  if (categoryGoal.type === 'rule') {
+    return <GoalRuleText {...categoryGoal} />;
+  }
 
   const { goal } = categoryGoal;
   const amount = format(goal.amount, 'financial');
@@ -46,4 +50,52 @@ export function GoalText({ categoryGoal, month }: GoalTextProps) {
       </FinancialText>
     </PrivacyFilter>
   );
+}
+
+function GoalRuleText({
+  template,
+  maxBalance = 0,
+}: Extract<CategoryGoal, { type: 'rule' }>) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const formatAmount = (amount: number) =>
+    format(amountToInteger(amount), 'financial');
+
+  switch (template.type) {
+    case 'schedule':
+      return template.name
+        ? t('Covers {{schedule}}', { schedule: template.name })
+        : t('Covers a schedule');
+    case 'percentage':
+      return t('{{percent}}% of income', { percent: template.percent });
+    case 'average':
+    case 'weeklyAverage':
+      return t('Average spending');
+    case 'copy':
+      return t('Same as before');
+    case 'remainder':
+      return t('Whatever is left');
+    case 'refill':
+      return (
+        <PrivacyFilter>
+          <FinancialText>
+            {t('Fill up to {{amount}}', {
+              amount: format(maxBalance, 'financial'),
+            })}
+          </FinancialText>
+        </PrivacyFilter>
+      );
+    case 'goal':
+      return (
+        <PrivacyFilter>
+          <FinancialText>
+            {t('{{amount}} in total', {
+              amount: formatAmount(template.amount),
+            })}
+          </FinancialText>
+        </PrivacyFilter>
+      );
+    default:
+      return t('Custom goal');
+  }
 }
