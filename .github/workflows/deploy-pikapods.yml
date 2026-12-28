@@ -1,0 +1,36 @@
+name: Deploy to PikaPods
+
+on:
+  push:
+    branches:
+      - stable
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-pikapods
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'Pablaron/actual'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up environment
+        uses: ./.github/actions/setup
+      - name: Build web app
+        run: yarn build:browser --skip-translations
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+      - name: Upload to the pod
+        run: ./bin/deploy-pikapods
+        env:
+          PIKAPODS_HOST: ${{ secrets.PIKAPODS_HOST }}
+          PIKAPODS_USER: ${{ secrets.PIKAPODS_USER }}
+          PIKAPODS_PASSWORD: ${{ secrets.PIKAPODS_PASSWORD }}
