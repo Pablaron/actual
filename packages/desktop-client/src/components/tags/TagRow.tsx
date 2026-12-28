@@ -201,13 +201,16 @@ export const TagRow = memo(
             style={{
               borderRadius: 4,
               padding: '3px 6px',
-              backgroundColor: theme.noticeBackground,
-              border: '1px solid ' + theme.noticeBackground,
-              color: theme.noticeTextDark,
+              backgroundColor: 'transparent',
+              border: '1px solid transparent',
+              color: theme.pageTextSubdued,
               fontSize: 12,
               cursor: 'pointer',
               opacity: tag.hidden ? 0.5 : undefined,
-              ':hover': { backgroundColor: theme.noticeBackgroundLight },
+              ':hover': {
+                backgroundColor: theme.buttonBareBackgroundHover,
+                color: theme.pageText,
+              },
             }}
             onSelect={onShowActivity}
           >

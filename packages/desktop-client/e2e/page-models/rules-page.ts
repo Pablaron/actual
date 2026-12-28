@@ -11,7 +11,7 @@ export class RulesPage {
     this.page = page;
     this.searchBox = page.getByPlaceholder('Filter rules…');
     this.createNewRuleButton = page.getByRole('button', {
-      name: 'Add new rule',
+      name: 'Add rule',
     });
   }
 

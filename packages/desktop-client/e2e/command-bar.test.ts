@@ -72,7 +72,7 @@ test.describe('Command bar', () => {
     await page.keyboard.press('Enter');
     await expect(
       page.getByRole('button', {
-        name: 'Add new schedule',
+        name: 'Add schedule',
       }),
     ).toBeVisible();
   });

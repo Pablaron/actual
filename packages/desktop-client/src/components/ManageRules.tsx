@@ -4,7 +4,6 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { SvgAdd } from '@actual-app/components/icons/v1';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
@@ -31,7 +30,6 @@ import { describeSchedule } from '#util/schedule';
 
 import { EmptyMessage } from './common/EmptyMessage';
 import { InfiniteScrollWrapper } from './common/InfiniteScrollWrapper';
-import { Link } from './common/Link';
 import { ManagePage } from './common/ManagePage';
 import { Search } from './common/Search';
 import { RulesHeader } from './rules/RulesHeader';
@@ -298,26 +296,13 @@ export function ManageRules({
     <SelectedProvider instance={selectedInst}>
       <ManagePage
         style={isModal ? { paddingInline: spacing.md } : undefined}
-        description={
-          <>
-            <Trans>Rules are always run in the order that you see them.</Trans>{' '}
-            <Link
-              variant="external"
-              to="https://actualbudget.org/docs/budgeting/rules/"
-              linkColor="muted"
-            >
-              <Trans>Learn more</Trans>
-            </Link>
-          </>
-        }
         actions={
-          <Button variant="primary" onPress={onCreateRule}>
-            <SvgAdd
-              width={10}
-              height={10}
-              style={{ marginRight: spacing.xs }}
-            />
-            <Trans>Add new rule</Trans>
+          <Button
+            variant="primary"
+            onPress={onCreateRule}
+            style={{ padding: '8px 14px', borderRadius: 9, fontWeight: 600 }}
+          >
+            <Trans>Add rule</Trans>
           </Button>
         }
         search={
@@ -340,6 +325,8 @@ export function ManageRules({
         <View
           style={{
             ...styles.tableContainer,
+            // As tall as its rules, up to the height of the page.
+            flex: '0 1 auto',
             backgroundColor: theme.tableBackground,
           }}
         >

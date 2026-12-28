@@ -16,8 +16,8 @@ type PageHeaderProps = {
 };
 
 export const pageTitleStyle = {
-  fontSize: 25,
-  fontWeight: 500,
+  fontSize: 22,
+  fontWeight: 700,
 } satisfies CSSProperties;
 
 export function PageHeader({ title, style }: PageHeaderProps) {
@@ -184,7 +184,7 @@ export function Page({ header, style, padding, children, footer }: PageProps) {
       isNarrowWidth ? (
         <MobilePageHeader title={header} />
       ) : (
-        <PageHeader title={header} />
+        <PageHeader title={header} style={{ marginTop: 30, marginBottom: 8 }} />
       )
     ) : (
       header

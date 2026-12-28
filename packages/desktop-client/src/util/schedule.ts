@@ -46,6 +46,34 @@ function prettyDayName(day) {
   return days[day];
 }
 
+/** How often a schedule repeats, without the day: "Every 2 months". */
+export function getFrequencyLabel({
+  frequency,
+  interval,
+}: Pick<RecurConfig, 'frequency' | 'interval'>): string {
+  const count = interval || 1;
+  switch (frequency) {
+    case 'daily':
+      return count === 1
+        ? t('Every day')
+        : t('Every {{count}} days', { count });
+    case 'weekly':
+      return count === 1
+        ? t('Every week')
+        : t('Every {{count}} weeks', { count });
+    case 'monthly':
+      return count === 1
+        ? t('Every month')
+        : t('Every {{count}} months', { count });
+    case 'yearly':
+      return count === 1
+        ? t('Every year')
+        : t('Every {{count}} years', { count });
+    default:
+      return '';
+  }
+}
+
 export function getRecurringDescription(
   config: RecurConfig,
   dateFormat: string,

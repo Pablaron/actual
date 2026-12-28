@@ -62,15 +62,7 @@ function About() {
   const isNewsFeedEnabled = Boolean(showNewsFeed);
 
   return (
-    <SettingsGroup
-      title={t('About')}
-      description={
-        <Trans>
-          <span>Actual</span> is a super fast privacy-focused app for managing
-          your finances.
-        </Trans>
-      }
-    >
+    <SettingsGroup title={t('About')}>
       <SettingsRow
         title={t('Client version')}
         control={
@@ -121,7 +113,6 @@ function About() {
       <SettingsRow
         htmlFor="settings-notifyWhenUpdateIsAvailable"
         title={t('Update notifications')}
-        description={t('Display a notification when updates are available.')}
         control={
           <Checkbox
             id="settings-notifyWhenUpdateIsAvailable"
@@ -157,21 +148,14 @@ function AdvancedAbout() {
   const idStyle = { userSelect: 'text', wordBreak: 'break-all' } as const;
 
   return (
-    <SettingsGroup
-      title={t('Budget file')}
-      description={t(
-        'IDs are the names Actual uses to identify your budget internally.',
-      )}
-    >
+    <SettingsGroup title={t('Budget file')}>
       <SettingsRow
         title={t('Budget ID')}
-        description={t('Identifies the budget file.')}
         control={<Text style={idStyle}>{budgetId}</Text>}
       />
       {groupId && (
         <SettingsRow
           title={t('Sync ID')}
-          description={t('Used to access the budget on the server.')}
           control={<Text style={idStyle}>{groupId}</Text>}
         />
       )}
