@@ -8,6 +8,7 @@ import {
   GOAL_CADENCES,
   goalToTemplate,
   isGoalOver,
+  maxBalanceToTemplate,
   templatesToGoal,
 } from './goalModel';
 
@@ -28,6 +29,59 @@ describe('templatesToGoal', () => {
       });
     },
   );
+
+  it('reads a goal that stops at a balance', () => {
+    const goal = { amount: 100, cadence: 1, dueMonth: MONTH } as const;
+    expect(
+      templatesToGoal([
+        maxBalanceToTemplate(5000),
+        goalToTemplate(goal, MONTH),
+      ]),
+    ).toEqual({ type: 'goal', goal, maxBalance: 5000 });
+  });
+
+  it('reads goals that are not a typed amount', () => {
+    const refill = {
+      type: 'refill',
+      directive: 'template',
+      priority: 1,
+    } as const;
+    expect(templatesToGoal([maxBalanceToTemplate(5000), refill])).toEqual({
+      type: 'rule',
+      kind: 'refill',
+      template: refill,
+      maxBalance: 5000,
+    });
+
+    const share = {
+      type: 'percentage',
+      directive: 'template',
+      priority: 1,
+      percent: 10,
+      previous: false,
+      category: 'all income',
+    } as const;
+    expect(templatesToGoal([share])).toEqual({
+      type: 'rule',
+      kind: 'percentage',
+      template: share,
+    });
+  });
+
+  it('leaves limits the panel cannot show to the advanced editor', () => {
+    const goal = goalToTemplate(
+      { amount: 100, cadence: 1, dueMonth: MONTH },
+      MONTH,
+    );
+    const limit = maxBalanceToTemplate(5000);
+    expect(templatesToGoal([{ ...limit, period: 'weekly' }, goal])).toEqual({
+      type: 'advanced',
+    });
+    expect(templatesToGoal([{ ...limit, hold: false }, goal])).toEqual({
+      type: 'advanced',
+    });
+    expect(templatesToGoal([limit])).toEqual({ type: 'advanced' });
+  });
 
   it('leaves anything the panel cannot show to the advanced editor', () => {
     const template = goalToTemplate(

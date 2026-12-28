@@ -5,10 +5,14 @@ import type { IntegerAmount } from '@actual-app/core/shared/util';
 import type { CategoryEntity } from '@actual-app/core/types/models';
 import type {
   ByTemplate,
+  LimitTemplate,
   Template,
 } from '@actual-app/core/types/models/templates';
 
-import { DEFAULT_PRIORITY } from '#components/budget/goals/reducer';
+import {
+  DEFAULT_PRIORITY,
+  getInitialState,
+} from '#components/budget/goals/reducer';
 
 /** How often a goal repeats, in months. `0` is a goal that is met once. */
 export const GOAL_CADENCES = [0, 1, 2, 3, 6, 12, 24] as const;
@@ -21,10 +25,30 @@ export type Goal = {
   dueMonth: string;
 };
 
+/** Goals whose amount comes from something other than a typed total. */
+export const GOAL_RULE_KINDS = [
+  'refill',
+  'schedule',
+  'percentage',
+  'historical',
+  'remainder',
+  'fixed',
+  'by',
+  'goal',
+] as const;
+export type GoalRuleKind = (typeof GOAL_RULE_KINDS)[number];
+export type GoalKind = 'amount' | GoalRuleKind;
+
 export type CategoryGoal =
   | { type: 'none' }
-  | { type: 'goal'; goal: Goal }
-  /** Set up with options that the goal panel doesn't offer */
+  | { type: 'goal'; goal: Goal; maxBalance?: IntegerAmount }
+  | {
+      type: 'rule';
+      kind: GoalRuleKind;
+      template: Template;
+      maxBalance?: IntegerAmount;
+    }
+  /** Several goals in one, which the goal panel doesn't offer */
   | { type: 'advanced' };
 
 function isGoalCadence(value: number): value is GoalCadence {
@@ -54,11 +78,37 @@ export function templatesToGoal(templates: Template[]): CategoryGoal {
   if (templates.length === 0) {
     return { type: 'none' };
   }
-  if (templates.length > 1) {
+
+  const limits = templates.filter(template => template.type === 'limit');
+  const others = templates.filter(template => template.type !== 'limit');
+  if (
+    limits.length > 1 ||
+    others.length !== 1 ||
+    limits.some(limit => limit.period !== 'monthly' || !limit.hold)
+  ) {
     return { type: 'advanced' };
   }
 
-  const [template] = templates;
+  const [template] = others;
+  const maxBalance =
+    limits.length === 1 ? amountToInteger(limits[0].amount) : undefined;
+  const goal = templateToGoal(template);
+  if (goal) {
+    return { type: 'goal', goal, maxBalance };
+  }
+  if (template.type === 'error' || (template.type === 'refill' && !limits[0])) {
+    return { type: 'advanced' };
+  }
+  if ('limit' in template && template.limit) {
+    return { type: 'advanced' };
+  }
+  const { displayType } = getInitialState(template);
+  return displayType === 'limit'
+    ? { type: 'advanced' }
+    : { type: 'rule', kind: displayType, template, maxBalance };
+}
+
+function templateToGoal(template: Template): Goal | null {
   if (
     template.type === 'periodic' &&
     template.period.period === 'month' &&
@@ -66,12 +116,9 @@ export function templatesToGoal(templates: Template[]): CategoryGoal {
     !template.limit
   ) {
     return {
-      type: 'goal',
-      goal: {
-        amount: amountToInteger(template.amount),
-        cadence: 1,
-        dueMonth: monthUtils.monthFromDate(template.starting),
-      },
+      amount: amountToInteger(template.amount),
+      cadence: 1,
+      dueMonth: monthUtils.monthFromDate(template.starting),
     };
   }
 
@@ -81,17 +128,14 @@ export function templatesToGoal(templates: Template[]): CategoryGoal {
     // every month, so leave it to the advanced editor
     if (cadence !== 1 && isGoalCadence(cadence)) {
       return {
-        type: 'goal',
-        goal: {
-          amount: amountToInteger(template.amount),
-          cadence,
-          dueMonth: template.month,
-        },
+        amount: amountToInteger(template.amount),
+        cadence,
+        dueMonth: template.month,
       };
     }
   }
 
-  return { type: 'advanced' };
+  return null;
 }
 
 export function getCategoryGoal(category: CategoryEntity): CategoryGoal {
@@ -99,7 +143,7 @@ export function getCategoryGoal(category: CategoryEntity): CategoryGoal {
   // Goals written as notes are rewritten from the note whenever goals are
   // applied, so the panel can't edit them
   if (
-    parsed.type === 'goal' &&
+    (parsed.type === 'goal' || parsed.type === 'rule') &&
     category.template_settings?.source === 'notes'
   ) {
     return { type: 'advanced' };
@@ -138,6 +182,18 @@ export function goalToTemplate(goal: Goal, month: string): Template {
       : goal.cadence % 12 === 0
         ? { annual: true, repeat: goal.cadence / 12 }
         : { annual: false, repeat: goal.cadence }),
+  };
+}
+
+/** A limit that never takes back what is already in the category. */
+export function maxBalanceToTemplate(amount: IntegerAmount): LimitTemplate {
+  return {
+    type: 'limit',
+    directive: 'template',
+    priority: null,
+    amount: integerToAmount(amount),
+    period: 'monthly',
+    hold: true,
   };
 }
 
