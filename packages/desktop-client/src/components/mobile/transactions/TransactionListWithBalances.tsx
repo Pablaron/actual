@@ -275,15 +275,10 @@ function Balance({ balance }: BalanceProps) {
           <CellValueText
             {...props}
             style={{
-              fontSize: 18,
+              fontSize: 22,
               textAlign: 'center',
-              fontWeight: '500',
-              color:
-                props.value < 0
-                  ? theme.numberNegative
-                  : props.value > 0
-                    ? theme.numberPositive
-                    : theme.numberNeutral,
+              fontWeight: 700,
+              color: props.value < 0 ? theme.numberNegative : theme.pageText,
             }}
             data-testid="transactions-balance"
           />

@@ -47,6 +47,20 @@ const valueStyle = {
   height: styles.mobileMinHeight,
 };
 
+// A value at the end of a row that has its label at the start
+const plainValueStyle = {
+  border: 'none',
+  borderRadius: 0,
+  margin: 0,
+  padding: 0,
+  height: styles.mobileMinHeight,
+  backgroundColor: 'transparent',
+  boxShadow: 'none',
+  fontSize: 16,
+  fontWeight: 500,
+  textAlign: 'right',
+} satisfies CSSProperties;
+
 export const hideNativeDateIconClassName = css({
   '&::-webkit-calendar-picker-indicator': {
     display: 'none',
@@ -89,6 +103,8 @@ const iconFieldWrapperClassName = css({
 type InputFieldProps = ComponentPropsWithRef<typeof Input> & {
   iconStart?: ReactNode;
   iconEnd?: ReactNode;
+  /** Removes the box and aligns the value to the end. */
+  isPlain?: boolean;
 };
 
 const iconStyle: CSSProperties = {
@@ -106,6 +122,7 @@ export function InputField({
   onUpdate,
   iconStart,
   iconEnd,
+  isPlain = false,
   className,
   type,
   onClick,
@@ -118,6 +135,50 @@ export function InputField({
       showNativePicker(event.currentTarget);
     }
   };
+
+  if (isPlain) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+        }}
+      >
+        <Input
+          ref={ref}
+          type={type}
+          autoCorrect="false"
+          autoCapitalize="none"
+          disabled={disabled}
+          onUpdate={onUpdate}
+          onClick={onClickInner}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            ...plainValueStyle,
+            color: disabled ? theme.tableTextInactive : theme.tableText,
+            ...style,
+          }}
+          {...props}
+          className={renderProps =>
+            cx(
+              hideNativeDateIconClassName,
+              css({
+                '&::-webkit-date-and-time-value': { textAlign: 'right' },
+                '&::-webkit-datetime-edit': { textAlign: 'right' },
+              }),
+              typeof className === 'function'
+                ? className(renderProps)
+                : className,
+            )
+          }
+        />
+        {iconEnd && <View style={iconStyle}>{iconEnd}</View>}
+      </View>
+    );
+  }
 
   if (iconStart || iconEnd) {
     return (
@@ -198,6 +259,8 @@ type TapFieldProps = ComponentPropsWithRef<typeof Button> & {
   rightContent?: ReactNode;
   alwaysShowRightContent?: boolean;
   textStyle?: CSSProperties;
+  /** Removes the box and aligns the value to the end. */
+  isPlain?: boolean;
 };
 
 const defaultTapFieldClassName = () =>
@@ -219,6 +282,25 @@ const defaultTapFieldClassName = () =>
     },
   });
 
+const plainTapFieldClassName = () =>
+  css({
+    ...plainValueStyle,
+    flex: 1,
+    minWidth: 0,
+    gap: 8,
+    '&[data-disabled]': {
+      backgroundColor: 'transparent',
+    },
+    '&[data-pressed]': {
+      opacity: 0.5,
+      boxShadow: 'none',
+    },
+    '&[data-hovered]': {
+      backgroundColor: 'transparent',
+      boxShadow: 'none',
+    },
+  });
+
 export function TapField({
   value,
   children,
@@ -228,6 +310,7 @@ export function TapField({
   rightContent,
   alwaysShowRightContent,
   textStyle,
+  isPlain = false,
   ref,
   ...props
 }: TapFieldProps) {
@@ -238,7 +321,7 @@ export function TapField({
       bounce={false}
       className={renderProps =>
         cx(
-          defaultTapFieldClassName(),
+          isPlain ? plainTapFieldClassName() : defaultTapFieldClassName(),
           typeof className === 'function' ? className(renderProps) : className,
         )
       }
@@ -263,7 +346,12 @@ export function TapField({
             style={{
               flex: 1,
               userSelect: 'none',
-              textAlign: 'left',
+              textAlign: isPlain ? 'right' : 'left',
+              ...(isPlain && {
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }),
               color: showPlaceholder
                 ? theme.formInputTextPlaceholder
                 : undefined,

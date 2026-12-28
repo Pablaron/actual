@@ -81,7 +81,7 @@ test.describe('Mobile Accounts', () => {
     const transactionPage = new MobileTransactionEntryPage(page);
     await transactionPage.waitFor();
 
-    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await accountPage.waitFor();
 
     await expect(accountPage.searchBox).toHaveValue('Kroger');

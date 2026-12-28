@@ -30,7 +30,7 @@ test.describe('Mobile Transactions', () => {
     const transactionEntryPage = await navigation.goToTransactionEntryPage();
     await expect(page).toMatchThemeScreenshots();
 
-    await expect(transactionEntryPage.header).toHaveText('New Transaction');
+    await expect(transactionEntryPage.header).toHaveText('New transaction');
 
     await transactionEntryPage.fillAmount('12.34');
     // Click anywhere to cancel active edit.
@@ -61,15 +61,14 @@ test.describe('Mobile Transactions', () => {
         '?category=Food&amount=23.42&account=HSBC&date=2025-10-31&cleared=true&payee=Kroger&notes=just+a+note',
     );
     await expect(page.getByTestId('transaction-form'))
-      .toMatchAriaSnapshot(`- text: Amount
-- textbox
+      .toMatchAriaSnapshot(`- group "Spent or received":
+  - button "Spent" [pressed]
+  - button "Received"
+- textbox: "23.42"
 - text: 23.42 Payee
 - button "Kroger" [disabled]
 - text: Category
 - button "Food" [disabled]
-- button "Split" [disabled]:
-  - img
-  - text: Split
 - text: Account
 - button "HSBC" [disabled]
 - text: Date
@@ -77,7 +76,12 @@ test.describe('Mobile Transactions', () => {
 - text: Cleared
 - checkbox [checked]
 - text: Notes
-- textbox [disabled]: just a note`);
+- textbox "Add a note (optional)" [disabled]: just a note
+- button "Add tag":
+  - img
+- button "Split" [disabled]:
+  - img
+  - text: Split`);
   });
 
   test('removes the payee from a new transaction', async () => {
@@ -115,7 +119,7 @@ test.describe('Mobile Transactions', () => {
     const accountPage = await accountsPage.openNthAccount(2);
     const transactionEntryPage = await accountPage.clickCreateTransaction();
 
-    await expect(transactionEntryPage.header).toHaveText('New Transaction');
+    await expect(transactionEntryPage.header).toHaveText('New transaction');
     await expect(page).toMatchThemeScreenshots();
 
     await transactionEntryPage.fillAmount('12.34');
@@ -137,6 +141,35 @@ test.describe('Mobile Transactions', () => {
     );
   });
 
+  test('records received money', async () => {
+    const accountsPage = await navigation.goToAccountsPage();
+    const accountPage = await accountsPage.openNthAccount(2);
+    const transactionEntryPage = await accountPage.clickCreateTransaction();
+
+    // Choose while the amount is still being typed
+    await transactionEntryPage.amountField.fill('12.34');
+    await page.getByRole('button', { name: 'Received' }).click();
+    await transactionEntryPage.header.click();
+    await transactionEntryPage.fillField(
+      page.getByTestId('payee-field'),
+      'Kroger',
+    );
+    await expect(
+      page.getByRole('button', { name: 'Received' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await transactionEntryPage.createTransaction();
+
+    await expect(accountPage.transactions.nth(0)).toHaveText(
+      'KrogerUncategorized12.34',
+    );
+    await accountPage.transactions.nth(0).click();
+    await page.getByRole('button', { name: 'Spent' }).click();
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    await expect(accountPage.transactions.nth(0)).toHaveText(
+      'KrogerUncategorized-12.34',
+    );
+  });
+
   test('creates an uncategorized transaction from `/categories/uncategorized` page', async () => {
     // Create uncategorized transaction
     let transactionEntryPage = await navigation.goToTransactionEntryPage();
@@ -152,7 +185,7 @@ test.describe('Mobile Transactions', () => {
     const uncategorizedPage = await navigation.goToUncategorizedPage();
     transactionEntryPage = await uncategorizedPage.clickCreateTransaction();
 
-    await expect(transactionEntryPage.header).toHaveText('New Transaction');
+    await expect(transactionEntryPage.header).toHaveText('New transaction');
 
     await transactionEntryPage.fillAmount('12.34');
     // Click anywhere to cancel active edit.
@@ -185,7 +218,7 @@ test.describe('Mobile Transactions', () => {
     const uncategorizedPage = await navigation.goToUncategorizedPage();
     transactionEntryPage = await uncategorizedPage.clickCreateTransaction();
 
-    await expect(transactionEntryPage.header).toHaveText('New Transaction');
+    await expect(transactionEntryPage.header).toHaveText('New transaction');
 
     await transactionEntryPage.fillAmount('12.34');
     // Click anywhere to cancel active edit.

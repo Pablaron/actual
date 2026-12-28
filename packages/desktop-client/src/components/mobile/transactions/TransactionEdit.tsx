@@ -8,27 +8,18 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocation, useParams, useSearchParams } from 'react-router';
 
 import { Button } from '@actual-app/components/button';
 import { SvgSplit } from '@actual-app/components/icons/v0';
 import {
-  SvgAdd,
   SvgCalendar,
-  SvgCheveronDown,
+  SvgClose,
   SvgLocation,
-  SvgPiggyBank,
-  SvgTag,
   SvgTrash,
-  SvgUser,
-  SvgWallet,
 } from '@actual-app/components/icons/v1';
-import {
-  SvgNotesPaper,
-  SvgPencilWriteAlternate,
-} from '@actual-app/components/icons/v2';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
@@ -73,7 +64,6 @@ import {
 
 import { NoteInsertHashButton } from '#components/autocomplete/NoteInsertHashButton';
 import { NoteTagAutocomplete } from '#components/autocomplete/NoteTagAutocomplete';
-import { MobileBackButton } from '#components/mobile/MobileBackButton';
 import {
   FieldLabel,
   InputField,
@@ -184,13 +174,154 @@ export function lookupName(items: CategoryEntity[], id?: CategoryEntity['id']) {
   return items.find(item => item.id === id)?.name;
 }
 
-const dropdownChevron = (
-  <SvgCheveronDown
-    width={14}
-    height={14}
-    style={{ color: theme.pageTextSubdued, marginRight: 8 }}
-  />
-);
+const locationButtonStyle = {
+  flexShrink: 0,
+  backgroundColor: theme.buttonNormalBackground,
+  border: `1px solid ${theme.buttonNormalBorder}`,
+  color: theme.buttonNormalText,
+  fontSize: 11,
+  padding: '4px 8px',
+  borderRadius: 6,
+  height: 'auto',
+  minHeight: 'auto',
+} satisfies CSSProperties;
+
+const footerButtonStyle = {
+  height: 48,
+  borderRadius: 12,
+  fontSize: 16,
+  fontWeight: 600,
+} satisfies CSSProperties;
+
+const cardStyle = {
+  flexShrink: 0,
+  margin: '0 12px',
+  padding: '0 16px',
+  backgroundColor: theme.tableBackground,
+  border: `1px solid ${theme.tableBorder}`,
+  borderRadius: 14,
+} satisfies CSSProperties;
+
+function applySign(amount: number, isReceived: boolean) {
+  if (amount === 0) {
+    return 0;
+  }
+  return isReceived ? Math.abs(amount) : -Math.abs(amount);
+}
+
+function CloseButton() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  return (
+    <Button
+      variant="bare"
+      aria-label={t('Close')}
+      style={{ margin: 10, padding: 8 }}
+      onPress={() => navigate(-1)}
+    >
+      <SvgClose width={14} height={14} />
+    </Button>
+  );
+}
+
+type FieldRowProps = {
+  title: string;
+  isLast?: boolean;
+  children: ReactNode;
+};
+
+function FieldRow({ title, isLast = false, children }: FieldRowProps) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+        minHeight: 52,
+        borderBottom: isLast ? 'none' : `1px solid ${theme.tableBorder}`,
+      }}
+    >
+      <FieldLabel
+        title={title}
+        flush
+        style={{
+          flexShrink: 0,
+          marginBottom: 0,
+          padding: 0,
+          fontSize: 16,
+          color: theme.pageTextLight,
+        }}
+      />
+      {children}
+    </View>
+  );
+}
+
+type AmountSignToggleProps = {
+  isReceived: boolean;
+  isDisabled: boolean;
+  onChange: (isReceived: boolean) => void;
+};
+
+function AmountSignToggle({
+  isReceived,
+  isDisabled,
+  onChange,
+}: AmountSignToggleProps) {
+  const { t } = useTranslation();
+  const options = [
+    { label: t('Spent'), value: false },
+    { label: t('Received'), value: true },
+  ];
+
+  return (
+    <View
+      role="group"
+      aria-label={t('Spent or received')}
+      style={{
+        flexDirection: 'row',
+        margin: '0 12px',
+        padding: 4,
+        borderRadius: 12,
+        backgroundColor: theme.tableBorder,
+      }}
+    >
+      {options.map(option => {
+        const isSelected = option.value === isReceived;
+        return (
+          <Button
+            key={option.label}
+            variant="bare"
+            aria-pressed={isSelected}
+            isDisabled={isDisabled}
+            style={{
+              flex: 1,
+              height: styles.mobileMinHeight,
+              borderRadius: 9,
+              fontSize: 15,
+              fontWeight: 600,
+              color: isSelected ? theme.pageText : theme.pageTextLight,
+              backgroundColor: isSelected
+                ? theme.tableBackground
+                : 'transparent',
+            }}
+            // Keeps the focus in the amount, so that it can be typed before or
+            // after choosing
+            onPointerDown={event => event.preventDefault()}
+            onPress={() => {
+              if (!isSelected) {
+                onChange(option.value);
+              }
+            }}
+          >
+            {option.label}
+          </Button>
+        );
+      })}
+    </View>
+  );
+}
 
 export function Status({
   status,
@@ -287,16 +418,13 @@ function Footer({
         paddingRight: styles.mobileEditingPadding,
         paddingTop: 10,
         paddingBottom: 'calc(10px + env(safe-area-inset-bottom))',
-        backgroundColor: theme.tableHeaderBackground,
-        borderTopWidth: 1,
-        borderColor: theme.tableBorder,
         gap: 8,
       }}
     >
       {isFuture && (
         <Button
           variant="normal"
-          style={{ height: styles.mobileMinHeight }}
+          style={footerButtonStyle}
           isDisabled={!!editingField}
           onPress={onSchedule}
         >
@@ -314,7 +442,7 @@ function Footer({
       {transaction.error?.type === 'SplitTransactionError' ? (
         <Button
           variant="primary"
-          style={{ height: styles.mobileMinHeight }}
+          style={footerButtonStyle}
           isDisabled={!!editingField}
           onPress={onClickRemainingSplit}
         >
@@ -354,53 +482,29 @@ function Footer({
       ) : !transaction.account ? (
         <Button
           variant="primary"
-          style={{ height: styles.mobileMinHeight }}
+          style={footerButtonStyle}
           isDisabled={!!editingField}
           onPress={() => onEditField(transaction.id, 'account')}
         >
-          <SvgPiggyBank width={17} height={17} />
-          <Text
-            style={{
-              ...styles.text,
-              marginLeft: 6,
-            }}
-          >
-            <Trans>Select account</Trans>
-          </Text>
+          <Trans>Select account</Trans>
         </Button>
       ) : isAdding ? (
         <Button
           variant="primary"
-          style={{ height: styles.mobileMinHeight }}
+          style={footerButtonStyle}
           isDisabled={!!editingField}
           onPress={onAdd}
         >
-          <SvgAdd width={17} height={17} />
-          <Text
-            style={{
-              ...styles.text,
-              marginLeft: 5,
-            }}
-          >
-            <Trans>Add transaction</Trans>
-          </Text>
+          <Trans>Add transaction</Trans>
         </Button>
       ) : (
         <Button
           variant="primary"
-          style={{ height: styles.mobileMinHeight }}
+          style={footerButtonStyle}
           isDisabled={!!editingField}
           onPress={onSave}
         >
-          <SvgPencilWriteAlternate width={16} height={16} />
-          <Text
-            style={{
-              ...styles.text,
-              marginLeft: 6,
-            }}
-          >
-            <Trans>Save changes</Trans>
-          </Text>
+          <Trans>Save changes</Trans>
         </Button>
       )}
     </View>
@@ -467,43 +571,34 @@ const ChildTransactionEdit = forwardRef<
       <View
         innerRef={ref}
         style={{
-          backgroundColor: theme.tableBackground,
+          ...cardStyle,
+          marginTop: 12,
           borderColor:
             transaction.amount === 0
               ? theme.tableBorderSelected
               : theme.tableBorder,
-          borderWidth: '1px',
-          borderRadius: '5px',
-          padding: '5px',
-          margin: '10px',
         }}
       >
-        <View style={{ flexDirection: 'row' }}>
-          <View style={{ flexBasis: '75%' }}>
-            <FieldLabel title={t('Payee')} />
-            <TapField
-              icon={<SvgUser width={17} height={17} />}
-              placeholder={
-                transaction.amount > 0
-                  ? t('Who paid you?')
-                  : t('Who did you pay?')
-              }
-              rightContent={dropdownChevron}
-              isDisabled={
-                !!editingField &&
-                editingField !== getFieldName(transaction.id, 'payee')
-              }
-              value={prettyPayee}
-              onPress={() => onEditField(transaction.id, 'payee')}
-              data-testid={`payee-field-${transaction.id}`}
-            />
-          </View>
-          <View
-            style={{
-              flexBasis: '25%',
-            }}
-          >
-            <FieldLabel title={t('Amount')} style={{ padding: 0 }} />
+        <FieldRow title={t('Payee')}>
+          <TapField
+            isPlain
+            placeholder={
+              transaction.amount > 0
+                ? t('Who paid you?')
+                : t('Who did you pay?')
+            }
+            isDisabled={
+              !!editingField &&
+              editingField !== getFieldName(transaction.id, 'payee')
+            }
+            value={prettyPayee}
+            onPress={() => onEditField(transaction.id, 'payee')}
+            data-testid={`payee-field-${transaction.id}`}
+          />
+        </FieldRow>
+
+        <FieldRow title={t('Amount')}>
+          <View style={{ width: 130, marginRight: -8 }}>
             <SplitAmountInput
               keyboardHeader={keyboardHeader}
               disabled={
@@ -525,14 +620,12 @@ const ChildTransactionEdit = forwardRef<
               }}
             />
           </View>
-        </View>
+        </FieldRow>
 
-        <View>
-          <FieldLabel title={t('Category')} />
+        <FieldRow title={t('Category')}>
           <TapField
-            icon={<SvgTag width={17} height={17} />}
+            isPlain
             placeholder={t('Select a category')}
-            rightContent={dropdownChevron}
             textStyle={{
               ...((isOffBudget || isBudgetTransfer(transaction)) && {
                 fontStyle: 'italic',
@@ -550,13 +643,12 @@ const ChildTransactionEdit = forwardRef<
             onPress={() => onEditField(transaction.id, 'category')}
             data-testid={`category-field-${transaction.id}`}
           />
-        </View>
+        </FieldRow>
 
-        <View>
-          <FieldLabel title={t('Notes')} />
+        <FieldRow title={t('Notes')} isLast>
           <InputField
             ref={noteRef}
-            iconStart={<SvgNotesPaper width={17} height={17} />}
+            isPlain
             iconEnd={<NoteInsertHashButton inputRef={noteRef} />}
             placeholder={t('Add a note (optional)')}
             disabled={
@@ -569,8 +661,8 @@ const ChildTransactionEdit = forwardRef<
             }
             onUpdate={value => onUpdate(transaction, 'notes', value)}
           />
-          <NoteTagAutocomplete inputRef={noteRef} />
-        </View>
+        </FieldRow>
+        <NoteTagAutocomplete inputRef={noteRef} />
 
         <View style={{ alignItems: 'center' }}>
           <Button
@@ -957,6 +1049,16 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
       [onUpdateInner, transaction],
     );
 
+    // An amount of zero has no sign, so remember what was chosen for it
+    const [isReceivedChosen, setIsReceivedChosen] = useState(false);
+    const isReceived =
+      transaction.amount === 0 ? isReceivedChosen : transaction.amount > 0;
+
+    const onChangeIsReceived = (value: boolean) => {
+      setIsReceivedChosen(value);
+      onTotalAmountUpdate(applySign(transaction.amount, value));
+    };
+
     const onEditFieldInner = useCallback(
       (
         transactionId: TransactionEntity['id'],
@@ -1210,11 +1312,12 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
             title={
               transaction.payee == null
                 ? isAdding
-                  ? t('New Transaction')
+                  ? t('New transaction')
                   : t('Transaction')
                 : title
             }
-            leftContent={<MobileBackButton />}
+            hasLargeTitle
+            rightContent={<CloseButton />}
           />
         }
         footer={
@@ -1238,12 +1341,16 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
           data-testid="transaction-form"
           style={{ flexShrink: 0, marginTop: 20, marginBottom: 20 }}
         >
-          <View
-            style={{
-              alignItems: 'center',
-            }}
-          >
-            <FieldLabel title={t('Amount')} flush style={{ marginBottom: 0 }} />
+          <AmountSignToggle
+            isReceived={isReceived}
+            isDisabled={
+              !!editingField &&
+              editingField !== getFieldName(transaction.id, 'amount')
+            }
+            onChange={onChangeIsReceived}
+          />
+
+          <View style={{ alignItems: 'center', margin: '24px 0' }}>
             <AmountInput
               value={transaction.amount}
               negate
@@ -1257,139 +1364,186 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
                 onRequestActiveEdit(getFieldName(transaction.id, 'amount'));
               }}
               onBlur={() => onClearActiveEdit()}
-              onChange={onTotalAmountUpdate}
+              onChange={amount =>
+                onTotalAmountUpdate(applySign(amount, isReceived))
+              }
               variant="large"
+              isPlain
             />
           </View>
 
-          <View>
-            <FieldLabel title={t('Payee')} />
-            <TapField
-              icon={<SvgUser width={17} height={17} />}
-              placeholder={
-                transaction.amount > 0
-                  ? t('Who paid you?')
-                  : t('Who did you pay?')
-              }
-              textStyle={{
-                ...(transaction.is_parent && {
-                  fontStyle: 'italic',
-                  fontWeight: 300,
-                }),
-              }}
-              value={title}
-              isDisabled={
-                !!editingField &&
-                editingField !== getFieldName(transaction.id, 'payee')
-              }
-              onPress={() => onEditFieldInner(transaction.id, 'payee')}
-              data-testid="payee-field"
-              alwaysShowRightContent={
-                (!!nearestPayee || !!onRequestLocation) &&
-                !transaction.payee &&
-                !shouldShowSaveLocation
-              }
-              rightContent={
-                shouldShowSaveLocation ? (
-                  <Button
-                    variant="bare"
-                    onPress={onSaveLocation}
-                    style={{
-                      backgroundColor: theme.buttonNormalBackground,
-                      border: `1px solid ${theme.buttonNormalBorder}`,
-                      color: theme.buttonNormalText,
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      borderRadius: 3,
-                      height: 'auto',
-                      minHeight: 'auto',
-                    }}
-                  >
-                    <Trans>Save</Trans>
-                    <SvgLocation
-                      width={10}
-                      height={10}
-                      style={{ marginLeft: 4 }}
-                    />
-                  </Button>
-                ) : nearestPayee && !transaction.payee ? (
-                  <Button
-                    variant="bare"
-                    onPress={onSelectNearestPayee}
-                    style={{
-                      backgroundColor: theme.buttonNormalBackground,
-                      border: `1px solid ${theme.buttonNormalBorder}`,
-                      color: theme.buttonNormalText,
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      borderRadius: 3,
-                      height: 'auto',
-                      minHeight: 'auto',
-                    }}
-                  >
-                    <Trans>Nearby</Trans>
-                    <SvgLocation
-                      width={10}
-                      height={10}
-                      style={{ marginLeft: 4 }}
-                    />
-                  </Button>
-                ) : onRequestLocation && !transaction.payee ? (
-                  <Button
-                    variant="bare"
-                    onPress={onRequestLocation}
-                    style={{
-                      backgroundColor: theme.buttonNormalBackground,
-                      border: `1px solid ${theme.buttonNormalBorder}`,
-                      color: theme.buttonNormalText,
-                      fontSize: '11px',
-                      padding: '4px 8px',
-                      borderRadius: 3,
-                      height: 'auto',
-                      minHeight: 'auto',
-                    }}
-                  >
-                    <Trans>Request Location</Trans>
-                    <SvgLocation
-                      width={10}
-                      height={10}
-                      style={{ marginLeft: 4 }}
-                    />
-                  </Button>
-                ) : (
-                  dropdownChevron
-                )
-              }
-            />
-          </View>
-
-          {!transaction.is_parent && (
-            <View>
-              <FieldLabel title={t('Category')} />
+          <View style={cardStyle}>
+            <FieldRow title={t('Payee')}>
               <TapField
-                icon={<SvgTag width={17} height={17} />}
-                placeholder={t('Select a category')}
-                rightContent={dropdownChevron}
-                style={{
-                  ...((isOffBudget || isBudgetTransfer(transaction)) && {
+                isPlain
+                placeholder={
+                  transaction.amount > 0
+                    ? t('Who paid you?')
+                    : t('Who did you pay?')
+                }
+                textStyle={{
+                  ...(transaction.is_parent && {
                     fontStyle: 'italic',
-                    color: theme.pageTextSubdued,
                     fontWeight: 300,
                   }),
                 }}
-                value={getCategory(transaction, isOffBudget)}
+                value={title}
                 isDisabled={
-                  (!!editingField &&
-                    editingField !==
-                      getFieldName(transaction.id, 'category')) ||
-                  isOffBudget ||
-                  isBudgetTransfer(transaction)
+                  !!editingField &&
+                  editingField !== getFieldName(transaction.id, 'payee')
                 }
-                onPress={() => onEditFieldInner(transaction.id, 'category')}
-                data-testid="category-field"
+                onPress={() => onEditFieldInner(transaction.id, 'payee')}
+                data-testid="payee-field"
+                alwaysShowRightContent={
+                  (!!nearestPayee || !!onRequestLocation) &&
+                  !transaction.payee &&
+                  !shouldShowSaveLocation
+                }
+                rightContent={
+                  shouldShowSaveLocation ? (
+                    <Button
+                      variant="bare"
+                      onPress={onSaveLocation}
+                      style={locationButtonStyle}
+                    >
+                      <Trans>Save</Trans>
+                      <SvgLocation
+                        width={10}
+                        height={10}
+                        style={{ marginLeft: 4 }}
+                      />
+                    </Button>
+                  ) : nearestPayee && !transaction.payee ? (
+                    <Button
+                      variant="bare"
+                      onPress={onSelectNearestPayee}
+                      style={locationButtonStyle}
+                    >
+                      <Trans>Nearby</Trans>
+                      <SvgLocation
+                        width={10}
+                        height={10}
+                        style={{ marginLeft: 4 }}
+                      />
+                    </Button>
+                  ) : onRequestLocation && !transaction.payee ? (
+                    <Button
+                      variant="bare"
+                      aria-label={t('Request Location')}
+                      onPress={onRequestLocation}
+                      style={locationButtonStyle}
+                    >
+                      <SvgLocation width={14} height={14} />
+                    </Button>
+                  ) : null
+                }
               />
-            </View>
-          )}
+            </FieldRow>
+
+            {!transaction.is_parent && (
+              <FieldRow title={t('Category')}>
+                <TapField
+                  isPlain
+                  placeholder={t('Select a category')}
+                  style={{
+                    ...((isOffBudget || isBudgetTransfer(transaction)) && {
+                      fontStyle: 'italic',
+                      color: theme.pageTextSubdued,
+                      fontWeight: 300,
+                    }),
+                  }}
+                  value={getCategory(transaction, isOffBudget)}
+                  isDisabled={
+                    (!!editingField &&
+                      editingField !==
+                        getFieldName(transaction.id, 'category')) ||
+                    isOffBudget ||
+                    isBudgetTransfer(transaction)
+                  }
+                  onPress={() => onEditFieldInner(transaction.id, 'category')}
+                  data-testid="category-field"
+                />
+              </FieldRow>
+            )}
+
+            <FieldRow title={t('Account')}>
+              <TapField
+                isPlain
+                placeholder={t('Select an account')}
+                isDisabled={
+                  !!editingField &&
+                  editingField !== getFieldName(transaction.id, 'account')
+                }
+                value={account?.name}
+                onPress={() => onEditFieldInner(transaction.id, 'account')}
+                data-testid="account-field"
+              />
+            </FieldRow>
+
+            <FieldRow title={t('Date')}>
+              <InputField
+                type="date"
+                isPlain
+                disabled={
+                  !!editingField &&
+                  editingField !== getFieldName(transaction.id, 'date')
+                }
+                required
+                style={{ appearance: 'none' }}
+                defaultValue={dateDefaultValue}
+                onBlur={() => onClearActiveEdit()}
+                onFocus={() =>
+                  onRequestActiveEdit(getFieldName(transaction.id, 'date'))
+                }
+                onChange={event =>
+                  onUpdateInner(
+                    transaction,
+                    'date',
+                    formatDate(parseISO(event.target.value), dateFormat),
+                  )
+                }
+              />
+            </FieldRow>
+            {transaction.reconciled ? (
+              <FieldRow title={t('Reconciled')}>
+                <ToggleField
+                  id="reconciled"
+                  isOn
+                  onToggle={() => onUnlockReconciledInner(transaction)}
+                />
+              </FieldRow>
+            ) : (
+              <FieldRow title={t('Cleared')}>
+                <ToggleField
+                  id="cleared"
+                  isOn={!!transaction.cleared}
+                  onToggle={on => onUpdateInner(transaction, 'cleared', on)}
+                />
+              </FieldRow>
+            )}
+
+            <FieldRow title={t('Notes')} isLast>
+              <InputField
+                ref={noteRef}
+                isPlain
+                iconEnd={<NoteInsertHashButton inputRef={noteRef} />}
+                placeholder={t('Add a note (optional)')}
+                disabled={
+                  !!editingField &&
+                  editingField !== getFieldName(transaction.id, 'notes')
+                }
+                defaultValue={transaction.notes}
+                onFocus={() => {
+                  onRequestActiveEdit(getFieldName(transaction.id, 'notes'));
+                }}
+                onBlur={() => onClearActiveEdit()}
+                onChange={event =>
+                  onUpdateInner(transaction, 'notes', event.target.value)
+                }
+              />
+            </FieldRow>
+            <NoteTagAutocomplete inputRef={noteRef} />
+          </View>
 
           {childTransactions.map((childTrans, i, arr) => (
             <ChildTransactionEdit
@@ -1458,96 +1612,6 @@ const TransactionEditInner = memo<TransactionEditInnerProps>(
               </Button>
             </View>
           )}
-
-          <View>
-            <FieldLabel title={t('Account')} />
-            <TapField
-              icon={<SvgWallet width={17} height={17} />}
-              placeholder={t('Select an account')}
-              rightContent={dropdownChevron}
-              isDisabled={
-                !!editingField &&
-                editingField !== getFieldName(transaction.id, 'account')
-              }
-              value={account?.name}
-              onPress={() => onEditFieldInner(transaction.id, 'account')}
-              data-testid="account-field"
-            />
-          </View>
-
-          <View style={{ flexDirection: 'row' }}>
-            <View style={{ flex: 1 }}>
-              <FieldLabel title={t('Date')} />
-              <InputField
-                type="date"
-                iconStart={<SvgCalendar width={17} height={17} />}
-                disabled={
-                  !!editingField &&
-                  editingField !== getFieldName(transaction.id, 'date')
-                }
-                required
-                style={{
-                  color: theme.tableText,
-                  minWidth: '150px',
-                  appearance: 'none',
-                }}
-                defaultValue={dateDefaultValue}
-                onBlur={() => onClearActiveEdit()}
-                onFocus={() =>
-                  onRequestActiveEdit(getFieldName(transaction.id, 'date'))
-                }
-                onChange={event =>
-                  onUpdateInner(
-                    transaction,
-                    'date',
-                    formatDate(parseISO(event.target.value), dateFormat),
-                  )
-                }
-              />
-            </View>
-            {transaction.reconciled ? (
-              <View style={{ alignItems: 'center' }}>
-                <FieldLabel title={t('Reconciled')} />
-                <ToggleField
-                  id="reconciled"
-                  isOn
-                  onToggle={() => onUnlockReconciledInner(transaction)}
-                />
-              </View>
-            ) : (
-              <View style={{ alignItems: 'center' }}>
-                <FieldLabel title={t('Cleared')} />
-                <ToggleField
-                  id="cleared"
-                  isOn={!!transaction.cleared}
-                  onToggle={on => onUpdateInner(transaction, 'cleared', on)}
-                />
-              </View>
-            )}
-          </View>
-
-          <View>
-            <FieldLabel title={t('Notes')} />
-            <InputField
-              ref={noteRef}
-              iconStart={<SvgNotesPaper width={17} height={17} />}
-              iconEnd={<NoteInsertHashButton inputRef={noteRef} />}
-              placeholder={t('Add a note (optional)')}
-              disabled={
-                !!editingField &&
-                editingField !== getFieldName(transaction.id, 'notes')
-              }
-              defaultValue={transaction.notes}
-              onFocus={() => {
-                onRequestActiveEdit(getFieldName(transaction.id, 'notes'));
-              }}
-              onBlur={() => onClearActiveEdit()}
-              onChange={event =>
-                onUpdateInner(transaction, 'notes', event.target.value)
-              }
-            />
-            <NoteTagAutocomplete inputRef={noteRef} />
-          </View>
 
           {!isAdding && (
             <View style={{ alignItems: 'center' }}>
@@ -2016,8 +2080,9 @@ function TransactionEditUnconnected({
       <Page
         header={
           <MobilePageHeader
-            title={t('New Transaction')}
-            leftContent={<MobileBackButton />}
+            title={t('New transaction')}
+            hasLargeTitle
+            rightContent={<CloseButton />}
           />
         }
         padding={0}
@@ -2067,8 +2132,9 @@ function TransactionEditUnconnected({
       <Page
         header={
           <MobilePageHeader
-            title={t('New Transaction')}
-            leftContent={<MobileBackButton />}
+            title={t('New transaction')}
+            hasLargeTitle
+            rightContent={<CloseButton />}
           />
         }
         padding={0}

@@ -251,6 +251,7 @@ const AmountInput = memo(function AmountInput({
 export type FocusableAmountInputProps = Omit<AmountInputProps, 'onFocus'> & {
   sign?: '+' | '-';
   zeroSign?: '+' | '-';
+  hideSignButton?: boolean;
   focused?: boolean;
   disabled?: boolean;
   focusedStyle?: CSSProperties;
@@ -264,6 +265,7 @@ export const FocusableAmountInput = memo(function FocusableAmountInput({
   value,
   sign,
   zeroSign,
+  hideSignButton = false,
   focused,
   disabled,
   textStyle,
@@ -343,7 +345,7 @@ export const FocusableAmountInput = memo(function FocusableAmountInput({
       />
 
       <View>
-        {!focused && (
+        {!focused && !hideSignButton && (
           <Button
             style={{
               position: 'absolute',
