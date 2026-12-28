@@ -73,13 +73,16 @@ export function ReportCard({
       ref={setCardElement}
       style={{
         backgroundColor: theme.tableBackground,
-        borderBottomLeftRadius: 2,
-        borderBottomRightRadius: 2,
+        border: `1px solid ${theme.tableBorder}`,
+        borderRadius: 14,
         width: '100%',
         height: '100%',
-        // oxlint-disable-next-line actual/no-color-literals
-        boxShadow: '0 2px 6px rgba(0, 0, 0, .15)',
-        transition: 'box-shadow .25s',
+        transition: 'border-color .25s',
+        // Graphs reach the edges of the card
+        '& .recharts-surface': {
+          borderBottomLeftRadius: 13,
+          borderBottomRightRadius: 13,
+        },
         ...(isEditing
           ? {
               '& .recharts-surface:hover': {
@@ -95,8 +98,7 @@ export function ReportCard({
               },
             }),
         ':hover': {
-          // oxlint-disable-next-line actual/no-color-literals
-          ...(to ? { boxShadow: '0 4px 6px rgba(0, 0, 0, .15)' } : null),
+          ...(to ? { borderColor: theme.formInputBorderSelected } : null),
           ...(isEditing ? { cursor: 'move', filter: 'grayscale(0)' } : null),
         },
         ...(to ? null : containerProps),

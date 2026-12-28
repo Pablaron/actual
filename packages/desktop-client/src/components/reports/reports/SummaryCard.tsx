@@ -118,6 +118,7 @@ export function SummaryCard({
             alignItems: 'center',
             flexGrow: 1,
             flexShrink: 1,
+            padding: '0 20px 12px',
           }}
         >
           {data ? (

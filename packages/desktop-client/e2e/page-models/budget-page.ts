@@ -19,7 +19,10 @@ export class BudgetPage {
     this.budgetTable = page.getByTestId('budget-table');
     this.budgetTableTotals = this.budgetTable.getByTestId('budget-totals');
     this.selectedMonthButton = page.getByTestId('selected-budget-month');
-    this.nextMonthButton = page.getByRole('button', { name: 'Next month' });
+    // The detailed table has the name on the icon instead of the button.
+    this.nextMonthButton = page
+      .getByRole('button', { name: 'Next month' })
+      .or(page.getByTitle('Next month'));
     this.budgetTableScrollContainer = page.getByTestId(
       'budget-table-scroll-container',
     );

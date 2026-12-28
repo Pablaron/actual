@@ -161,17 +161,21 @@ export class ReportsPage {
       .waitFor({ state: 'visible' });
   }
 
-  async addWidget(widgetName: string) {
+  private async openAddWidgetMenu() {
     await this.pageContent
-      .getByRole('button', { name: 'Add new widget' })
+      .getByRole('button', { name: 'Edit', exact: true })
       .click();
+    await this.pageContent.getByRole('button', { name: 'Add widget' }).click();
+  }
+
+  async addWidget(widgetName: string) {
+    await this.openAddWidgetMenu();
     await this.page.getByRole('button', { name: widgetName }).click();
+    await this.pageContent.getByRole('button', { name: 'Done' }).click();
   }
 
   async goToCustomReportPage() {
-    await this.pageContent
-      .getByRole('button', { name: 'Add new widget' })
-      .click();
+    await this.openAddWidgetMenu();
     await this.page.getByRole('button', { name: 'New custom report' }).click();
     return new CustomReportPage(this.page);
   }

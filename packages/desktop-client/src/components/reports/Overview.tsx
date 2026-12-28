@@ -42,6 +42,7 @@ import {
 import { useDispatch } from '#redux';
 import {
   useAddDashboardWidgetMutation,
+  useCreateDashboardPageMutation,
   useDeleteDashboardPageMutation,
   useImportDashboardPageMutation,
   useResetDashboardPageMutation,
@@ -453,6 +454,15 @@ export function Overview({ dashboard }: OverviewProps) {
     });
   };
 
+  const createDashboardPageMutation = useCreateDashboardPageMutation();
+
+  const onAddDashboard = () => {
+    createDashboardPageMutation.mutate(
+      { name: t('New dashboard') },
+      { onSuccess: id => void navigate(`/reports/${id}`) },
+    );
+  };
+
   const deleteDashboardPageMutation = useDeleteDashboardPageMutation();
 
   const onDeleteDashboard = async (id: string) => {
@@ -512,11 +522,17 @@ export function Overview({ dashboard }: OverviewProps) {
             style={{
               flexDirection: 'row',
               justifyContent: 'space-between',
-              marginRight: 15,
+              marginRight: 20,
+              marginTop: 26,
+              marginBottom: 8,
+              minHeight: 34,
               alignItems: 'center',
             }}
           >
-            <DashboardHeader dashboard={dashboard} />
+            <DashboardHeader
+              dashboard={dashboard}
+              showName={dashboardPages.length > 1}
+            />
 
             <View
               style={{
@@ -529,162 +545,163 @@ export function Overview({ dashboard }: OverviewProps) {
               {currentBreakpoint === 'desktop' && (
                 <>
                   {/* Dashboard Selector */}
-                  <DashboardSelector
-                    dashboards={dashboardPages}
-                    currentDashboard={dashboard}
-                  />
+                  {dashboardPages.length > 1 && (
+                    <DashboardSelector
+                      dashboards={dashboardPages}
+                      currentDashboard={dashboard}
+                    />
+                  )}
 
-                  <View
-                    style={{
-                      height: 'auto',
-                      borderLeft: `1.5px solid ${theme.pillBorderDark}`,
-                      borderRadius: 0.75,
-                      marginLeft: 7,
-                      marginRight: 7,
-                    }}
-                  />
+                  {isEditing && (
+                    <DialogTrigger>
+                      <Button isDisabled={isImporting}>
+                        <Trans>Add widget</Trans>
+                      </Button>
 
-                  <DialogTrigger>
-                    <Button variant="primary" isDisabled={isImporting}>
-                      <Trans>Add new widget</Trans>
-                    </Button>
+                      <Popover>
+                        <Dialog>
+                          <Menu
+                            slot="close"
+                            onMenuSelect={item => {
+                              if (item === 'custom-report') {
+                                void navigate('/reports/custom');
+                                return;
+                              }
 
-                    <Popover>
-                      <Dialog>
-                        <Menu
-                          slot="close"
-                          onMenuSelect={item => {
-                            if (item === 'custom-report') {
-                              void navigate('/reports/custom');
-                              return;
-                            }
-
-                            function isExistingCustomReport(
-                              name: string,
-                            ): name is `custom-report-${string}` {
-                              return name.startsWith('custom-report-');
-                            }
-                            if (isExistingCustomReport(item)) {
-                              const [, reportId] = item.split('custom-report-');
-                              onAddWidget<CustomReportWidget>('custom-report', {
-                                id: reportId,
-                              });
-                              return;
-                            }
-
-                            if (item === 'markdown-card') {
-                              onAddWidget<MarkdownWidget>(item, {
-                                content: `### ${t('Text Widget')}\n\n${t('Edit this widget to change the **markdown** content.')}`,
-                              });
-                              return;
-                            }
-
-                            onAddWidget(item);
-                          }}
-                          items={[
-                            {
-                              name: 'cash-flow-card' as const,
-                              text: t('Cash flow graph'),
-                            },
-                            {
-                              name: 'net-worth-card' as const,
-                              text: t('Net worth graph'),
-                            },
-                            {
-                              name: 'crossover-card' as const,
-                              text: t('Crossover point'),
-                            },
-                            {
-                              name: 'age-of-money-card' as const,
-                              text: t('Age of Money'),
-                            },
-                            {
-                              name: 'spending-card' as const,
-                              text: t('Spending analysis'),
-                            },
-                            ...(budgetAnalysisReportEnabled
-                              ? [
+                              function isExistingCustomReport(
+                                name: string,
+                              ): name is `custom-report-${string}` {
+                                return name.startsWith('custom-report-');
+                              }
+                              if (isExistingCustomReport(item)) {
+                                const [, reportId] =
+                                  item.split('custom-report-');
+                                onAddWidget<CustomReportWidget>(
+                                  'custom-report',
                                   {
-                                    name: 'budget-analysis-card' as const,
-                                    text: t('Budget analysis'),
+                                    id: reportId,
                                   },
-                                ]
-                              : []),
-                            ...(balanceForecastReportEnabled
-                              ? [
-                                  {
-                                    name: 'balance-forecast-card' as const,
-                                    text: t('Balance forecast'),
-                                  },
-                                ]
-                              : []),
-                            ...(monteCarloReportEnabled
-                              ? [
-                                  {
-                                    name: 'monte-carlo-card' as const,
-                                    text: t('Monte Carlo analysis'),
-                                  },
-                                ]
-                              : []),
-                            {
-                              name: 'markdown-card' as const,
-                              text: t('Text widget'),
-                            },
-                            {
-                              name: 'summary-card' as const,
-                              text: t('Summary card'),
-                            },
-                            {
-                              name: 'calendar-card' as const,
-                              text: t('Calendar card'),
-                            },
-                            ...(formulaMode
-                              ? [
-                                  {
-                                    name: 'formula-card' as const,
-                                    text: t('Formula card'),
-                                  },
-                                ]
-                              : []),
-                            ...(sankeyFeatureFlag
-                              ? [
-                                  {
-                                    name: 'sankey-card' as const,
-                                    text: t('Sankey card'),
-                                  },
-                                ]
-                              : []),
-                            {
-                              name: 'custom-report' as const,
-                              text: t('New custom report'),
-                            },
-                            ...(customReports.length
-                              ? ([Menu.line] satisfies Array<typeof Menu.line>)
-                              : []),
-                            ...customReports.map(report => ({
-                              name: `custom-report-${report.id}` as const,
-                              text: report.name,
-                            })),
-                          ]}
-                        />
-                      </Dialog>
-                    </Popover>
-                  </DialogTrigger>
+                                );
+                                return;
+                              }
+
+                              if (item === 'markdown-card') {
+                                onAddWidget<MarkdownWidget>(item, {
+                                  content: `### ${t('Text Widget')}\n\n${t('Edit this widget to change the **markdown** content.')}`,
+                                });
+                                return;
+                              }
+
+                              onAddWidget(item);
+                            }}
+                            items={[
+                              {
+                                name: 'cash-flow-card' as const,
+                                text: t('Cash flow graph'),
+                              },
+                              {
+                                name: 'net-worth-card' as const,
+                                text: t('Net worth graph'),
+                              },
+                              {
+                                name: 'crossover-card' as const,
+                                text: t('Crossover point'),
+                              },
+                              {
+                                name: 'age-of-money-card' as const,
+                                text: t('Age of Money'),
+                              },
+                              {
+                                name: 'spending-card' as const,
+                                text: t('Spending analysis'),
+                              },
+                              ...(budgetAnalysisReportEnabled
+                                ? [
+                                    {
+                                      name: 'budget-analysis-card' as const,
+                                      text: t('Budget analysis'),
+                                    },
+                                  ]
+                                : []),
+                              ...(balanceForecastReportEnabled
+                                ? [
+                                    {
+                                      name: 'balance-forecast-card' as const,
+                                      text: t('Balance forecast'),
+                                    },
+                                  ]
+                                : []),
+                              ...(monteCarloReportEnabled
+                                ? [
+                                    {
+                                      name: 'monte-carlo-card' as const,
+                                      text: t('Monte Carlo analysis'),
+                                    },
+                                  ]
+                                : []),
+                              {
+                                name: 'markdown-card' as const,
+                                text: t('Text widget'),
+                              },
+                              {
+                                name: 'summary-card' as const,
+                                text: t('Summary card'),
+                              },
+                              {
+                                name: 'calendar-card' as const,
+                                text: t('Calendar card'),
+                              },
+                              ...(formulaMode
+                                ? [
+                                    {
+                                      name: 'formula-card' as const,
+                                      text: t('Formula card'),
+                                    },
+                                  ]
+                                : []),
+                              ...(sankeyFeatureFlag
+                                ? [
+                                    {
+                                      name: 'sankey-card' as const,
+                                      text: t('Sankey card'),
+                                    },
+                                  ]
+                                : []),
+                              {
+                                name: 'custom-report' as const,
+                                text: t('New custom report'),
+                              },
+                              ...(customReports.length
+                                ? ([Menu.line] satisfies Array<
+                                    typeof Menu.line
+                                  >)
+                                : []),
+                              ...customReports.map(report => ({
+                                name: `custom-report-${report.id}` as const,
+                                text: report.name,
+                              })),
+                            ]}
+                          />
+                        </Dialog>
+                      </Popover>
+                    </DialogTrigger>
+                  )}
 
                   {/* The Editing Button */}
                   {isEditing ? (
                     <Button
+                      variant="primary"
                       isDisabled={isImporting}
                       onPress={() => setIsEditing(false)}
                     >
-                      <Trans>Finish editing dashboard</Trans>
+                      <Trans>Done</Trans>
                     </Button>
                   ) : (
                     <Button
                       isDisabled={isImporting}
                       onPress={() => setIsEditing(true)}
                     >
-                      <Trans>Edit dashboard</Trans>
+                      <Trans>Edit</Trans>
                     </Button>
                   )}
 
@@ -703,6 +720,9 @@ export function Overview({ dashboard }: OverviewProps) {
                           slot="close"
                           onMenuSelect={item => {
                             switch (item) {
+                              case 'add-dashboard':
+                                onAddDashboard();
+                                break;
                               case 'reset':
                                 void onResetDashboard();
                                 break;
@@ -722,6 +742,11 @@ export function Overview({ dashboard }: OverviewProps) {
                             }
                           }}
                           items={[
+                            {
+                              name: 'add-dashboard',
+                              text: t('Add dashboard'),
+                              disabled: isImporting,
+                            },
                             {
                               name: 'reset',
                               text: t('Reset to default'),
