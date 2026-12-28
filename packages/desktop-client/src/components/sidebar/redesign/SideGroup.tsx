@@ -92,7 +92,8 @@ export function SideGroup({
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'center',
-            gap: spacing.xs,
+            flexWrap: 'wrap',
+            gap: `0 ${spacing.xs}px`,
             flex: 1,
             minWidth: 0,
             textDecoration: 'none',
@@ -103,11 +104,15 @@ export function SideGroup({
           <Text style={sectionLabelStyle}>{label}</Text>
           {!isOpen && <CountPill count={sideData.accountCount} />}
           <SyncErrorRollup count={sideData.failedCount} />
-          <View style={{ flex: 1 }} />
           <SidebarBalance
             binding={totalBinding}
             testId={balanceTestId}
-            style={{ fontSize: 12, fontWeight: 600, color: 'inherit' }}
+            style={{
+              fontSize: 12,
+              fontWeight: 600,
+              color: 'inherit',
+              marginLeft: 'auto',
+            }}
           />
         </Link>
       </View>
