@@ -17,7 +17,6 @@ import type {
 } from '@actual-app/core/types/models';
 import { css, cx } from '@emotion/css';
 
-import { NotesButton } from '#components/NotesButton';
 import { InputCell } from '#components/table';
 import { useContextMenu } from '#hooks/useContextMenu';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
@@ -195,8 +194,6 @@ export function SidebarGroup({
                 <SvgAdd style={{ width: 10, height: 10, flexShrink: 0 }} />
               </Button>
             </Tooltip>
-
-            <NotesButton id={group.id} defaultColor={theme.pageTextLight} />
           </View>
         </>
       )}
