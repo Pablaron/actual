@@ -245,6 +245,33 @@ export function getGoalStatus({
   return { type: isFull ? 'full' : 'on-track' };
 }
 
+export type CategoryFunding = {
+  /** What the goal still asks for this month */
+  missing: IntegerAmount;
+  /** How much of that the money left to budget can pay for */
+  amount: IntegerAmount;
+  budgeted: IntegerAmount;
+};
+
+/** How far the money left to budget can take a category to its goal. */
+export function getCategoryFunding({
+  target,
+  budgeted,
+  toBudget,
+}: {
+  target: MonthTarget | undefined;
+  budgeted: IntegerAmount;
+  toBudget: IntegerAmount;
+}): CategoryFunding | null {
+  // A balance target has no monthly amount to fund
+  if (!target || target.isBalanceTarget) {
+    return null;
+  }
+  const missing = target.target - budgeted;
+  const amount = Math.min(missing, toBudget);
+  return amount > 0 ? { missing, amount, budgeted } : null;
+}
+
 export type FundingNeed = {
   categoryId: CategoryEntity['id'];
   amount: IntegerAmount;

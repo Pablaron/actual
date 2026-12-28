@@ -7,15 +7,18 @@ import { theme } from '@actual-app/components/theme';
 import type { CategoryEntity } from '@actual-app/core/types/models';
 
 import { useEnvelopeSheetValue } from '#components/budget/envelope/EnvelopeBudgetComponents';
+import { FundCategoryButton } from '#components/budget/simple/FundCategoryButton';
 import { getCategoryGoal } from '#components/budget/simple/goalModel';
 import { GoalStatusText } from '#components/budget/simple/GoalStatusText';
 import { useGoalTarget } from '#components/budget/simple/SimpleBudgetContext';
+import { useCategoryFunding } from '#components/budget/simple/useCategoryFunding';
 import { envelopeBudget } from '#spreadsheet/bindings';
 
 import { BalanceCell } from './BalanceCell';
 
 type SimpleExpenseCategoryRowProps = {
   category: CategoryEntity;
+  month: string;
   onOpenCategory: () => void;
   onOpenBalanceMenu: () => void;
 };
@@ -23,6 +26,7 @@ type SimpleExpenseCategoryRowProps = {
 /** A category's name, whether its goal is met, and what is left in it. */
 export function SimpleExpenseCategoryRow({
   category,
+  month,
   onOpenCategory,
   onOpenBalanceMenu,
 }: SimpleExpenseCategoryRowProps) {
@@ -32,6 +36,7 @@ export function SimpleExpenseCategoryRow({
   const balance =
     useEnvelopeSheetValue(envelopeBudget.catBalance(category.id)) ?? 0;
   const target = useGoalTarget(category.id);
+  const funding = useCategoryFunding({ month, target, budgeted });
 
   return (
     <>
@@ -74,14 +79,24 @@ export function SimpleExpenseCategoryRow({
             color: theme.pageTextLight,
           }}
         >
-          <GoalStatusText
-            categoryGoal={getCategoryGoal(category)}
-            target={target}
-            budgeted={budgeted}
-            balance={balance}
-          />
+          {!funding && (
+            <GoalStatusText
+              categoryGoal={getCategoryGoal(category)}
+              target={target}
+              budgeted={budgeted}
+              balance={balance}
+            />
+          )}
         </Text>
       </Button>
+      {funding && (
+        <FundCategoryButton
+          category={category}
+          month={month}
+          funding={funding}
+          style={{ minHeight: 34 }}
+        />
+      )}
       <BalanceCell
         binding={envelopeBudget.catBalance(category.id)}
         category={category}
