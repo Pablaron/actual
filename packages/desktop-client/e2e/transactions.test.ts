@@ -194,6 +194,8 @@ test.describe('Transactions', () => {
     });
 
     test('by payee', async () => {
+      // Tall enough to render every row that is checked below.
+      await page.setViewportSize({ width: 1280, height: 1100 });
       accountPage = await navigation.goToAccountPage('Capital One Checking');
       const filterTooltip = await accountPage.filterBy('Payee');
       const filtersMenuTooltip = page.getByTestId('filters-menu-tooltip');
@@ -427,6 +429,8 @@ test.describe('Transactions', () => {
 
   test.describe('notes tags', () => {
     test('removes a single tag from the notes without shifting the layout', async () => {
+      // Wide enough for the whole note to fit in its cell.
+      await page.setViewportSize({ width: 1400, height: 800 });
       await accountPage.createSingleTransaction({
         payee: 'Kroger',
         notes: '#work coffee with #friends',

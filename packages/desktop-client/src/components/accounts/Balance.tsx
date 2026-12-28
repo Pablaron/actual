@@ -202,8 +202,6 @@ export function Balances({
         flexDirection: 'row',
         flexWrap: 'wrap',
         alignItems: 'center',
-        marginTop: -5,
-        marginLeft: -5,
         gap: 10,
       }}
     >
@@ -230,14 +228,10 @@ export function Balances({
             <CellValueText
               {...props}
               style={{
-                fontSize: 22,
-                fontWeight: 400,
+                fontSize: 18,
+                fontWeight: 600,
                 color:
-                  props.value < 0
-                    ? theme.numberNegative
-                    : props.value > 0
-                      ? theme.numberPositive
-                      : theme.pageTextSubdued,
+                  props.value < 0 ? theme.numberNegative : theme.pageTextLight,
               }}
             />
           )}

@@ -1993,7 +1993,16 @@ class AccountInternal extends PureComponent<
                 onMergeTransactions={this.onMergeTransactions}
               />
 
-              <View style={{ flex: 1 }}>
+              <View
+                style={{
+                  flex: 1,
+                  margin: '6px 20px 20px',
+                  overflow: 'hidden',
+                  border: `1px solid ${theme.tableBorder}`,
+                  borderRadius: 14,
+                  backgroundColor: theme.tableBackground,
+                }}
+              >
                 <TransactionList
                   headerContent={undefined}
                   // @ts-expect-error - fix me
