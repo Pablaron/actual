@@ -2,9 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { SvgAdd } from '@actual-app/components/icons/v1';
 import { styles } from '@actual-app/components/styles';
-import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import { listen } from '@actual-app/core/platform/client/connection';
 import { getNormalisedString } from '@actual-app/core/shared/normalisation';
@@ -51,13 +49,12 @@ export function ManageTags() {
     <SelectedProvider instance={selectedInst}>
       <ManagePage
         actions={
-          <Button variant="primary" onPress={() => setCreate(true)}>
-            <SvgAdd
-              width={10}
-              height={10}
-              style={{ marginRight: spacing.xs }}
-            />
-            <Trans>Add new tag</Trans>
+          <Button
+            variant="primary"
+            onPress={() => setCreate(true)}
+            style={{ padding: '8px 14px', borderRadius: 9, fontWeight: 600 }}
+          >
+            <Trans>Add tag</Trans>
           </Button>
         }
         search={

@@ -7,5 +7,7 @@ type SettingsPageTitleProps = {
 };
 
 export function SettingsPageTitle({ children }: SettingsPageTitleProps) {
-  return <h1 style={{ ...pageTitleStyle, margin: 0 }}>{children}</h1>;
+  return (
+    <h1 style={{ ...pageTitleStyle, fontSize: 18, margin: 0 }}>{children}</h1>
+  );
 }

@@ -40,7 +40,7 @@ export function SettingsGroup({
           color: theme.settingsCardText,
           backgroundColor: theme.settingsCardBackground,
           border: `1px solid ${theme.settingsCardBorder}`,
-          borderRadius: 6,
+          borderRadius: 14,
           '&& > * + *': {
             borderTop: `1px solid ${theme.settingsCardBorder}`,
           },

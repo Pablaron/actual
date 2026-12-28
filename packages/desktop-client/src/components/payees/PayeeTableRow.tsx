@@ -46,12 +46,15 @@ function RuleButton({ ruleCount, focused, onEdit, onClick }: RuleButtonProps) {
         style={{
           borderRadius: 4,
           padding: '3px 6px',
-          backgroundColor: theme.noticeBackground,
-          border: '1px solid ' + theme.noticeBackground,
-          color: theme.noticeTextDark,
+          backgroundColor: 'transparent',
+          border: '1px solid transparent',
+          color: theme.pageTextSubdued,
           fontSize: 12,
           cursor: 'pointer',
-          ':hover': { backgroundColor: theme.noticeBackgroundLight },
+          ':hover': {
+            backgroundColor: theme.buttonBareBackgroundHover,
+            color: theme.pageText,
+          },
         }}
         onEdit={onEdit}
         onSelect={onClick}

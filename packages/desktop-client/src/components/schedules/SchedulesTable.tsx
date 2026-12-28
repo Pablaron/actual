@@ -4,8 +4,8 @@ import type { CSSProperties } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
+import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { SvgDotsHorizontalTriple } from '@actual-app/components/icons/v1';
-import { SvgCheck } from '@actual-app/components/icons/v2';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
@@ -24,7 +24,9 @@ import { useAccounts } from '#hooks/useAccounts';
 import { useContextMenu } from '#hooks/useContextMenu';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFormat } from '#hooks/useFormat';
+import { useLocale } from '#hooks/useLocale';
 import { usePayees } from '#hooks/usePayees';
+import { getFrequencyLabel, getRecurringDescription } from '#util/schedule';
 
 import { StatusBadge } from './StatusBadge';
 type SchedulesTableProps = {
@@ -36,6 +38,8 @@ type SchedulesTableProps = {
   onSelect: (id: ScheduleEntity['id']) => void;
   style: CSSProperties;
   tableStyle?: CSSProperties;
+  /** As tall as its rows, up to the height of its container. */
+  isSizedToContent?: boolean;
 } & (
   | {
       minimal: true;
@@ -165,6 +169,13 @@ function ScheduleRow({
   const rowRef = useRef(null);
   const buttonRef = useRef(null);
 
+  const locale = useLocale();
+  const { isWideWidth } = useResponsive();
+  const recurConfig =
+    schedule._date && typeof schedule._date === 'object'
+      ? schedule._date
+      : null;
+
   const status = statuses.get(schedule.id);
   useContextMenu({
     triggerRef: rowRef,
@@ -235,25 +246,40 @@ function ScheduleRow({
       <Field width="flex" name="payee">
         <DisplayId type="payees" id={schedule._payee} />
       </Field>
-      <Field width="flex" name="account">
-        <DisplayId type="accounts" id={schedule._account} />
-      </Field>
+      {(minimal || isWideWidth) && (
+        <Field width="flex" name="account">
+          <DisplayId type="accounts" id={schedule._account} />
+        </Field>
+      )}
       <Field width={110} name="date">
         {schedule.next_date
           ? monthUtilFormat(schedule.next_date, dateFormat)
           : null}
       </Field>
+      {!minimal && isWideWidth && (
+        <Field
+          width="flex"
+          name="repeats"
+          title={
+            recurConfig
+              ? getRecurringDescription(recurConfig, dateFormat, locale)
+              : undefined
+          }
+        >
+          {recurConfig ? getFrequencyLabel(recurConfig) : t('Once')}
+        </Field>
+      )}
       <Field width={120} name="status" style={{ alignItems: 'flex-start' }}>
         <StatusBadge status={statuses.get(schedule.id)} />
       </Field>
       <ScheduleAmountCell amount={schedule._amount} op={schedule._amountOp} />
       {!minimal && (
-        <Field width={80} style={{ textAlign: 'center' }}>
-          {schedule._date &&
-            typeof schedule._date === 'object' &&
-            schedule._date.frequency && (
-              <SvgCheck style={{ width: 13, height: 13 }} />
-            )}
+        <Field width={100} style={{ alignItems: 'flex-end' }}>
+          {(status === 'missed' || status === 'due') && (
+            <Button onPress={() => onAction('post-transaction', schedule.id)}>
+              <Trans>Mark paid</Trans>
+            </Button>
+          )}
         </Field>
       )}
       {!minimal && (
@@ -302,11 +328,13 @@ export function SchedulesTable({
   onSelect,
   onAction,
   tableStyle,
+  isSizedToContent = false,
 }: SchedulesTableProps) {
   const { t } = useTranslation();
   const format = useFormat();
 
   const dateFormat = useDateFormat() || 'MM/dd/yyyy';
+  const { isWideWidth } = useResponsive();
   const [showCompleted, setShowCompleted] = useState(false);
 
   const { data: payees } = usePayees();
@@ -401,7 +429,16 @@ export function SchedulesTable({
   }
 
   return (
-    <View style={{ ...styles.tableContainer, ...tableStyle }}>
+    <View
+      style={{
+        ...styles.tableContainer,
+        ...(isSizedToContent && {
+          // The header, at least three rows, and the borders.
+          flex: `0 1 ${(Math.max(items.length, 3) + 1) * ROW_HEIGHT + 2}px`,
+        }),
+        ...tableStyle,
+      }}
+    >
       <TableHeader height={ROW_HEIGHT} inset={15}>
         <Field width="flex">
           <Trans>Name</Trans>
@@ -409,23 +446,26 @@ export function SchedulesTable({
         <Field width="flex">
           <Trans>Payee</Trans>
         </Field>
-        <Field width="flex">
-          <Trans>Account</Trans>
-        </Field>
+        {(minimal || isWideWidth) && (
+          <Field width="flex">
+            <Trans>Account</Trans>
+          </Field>
+        )}
         <Field width={110}>
           <Trans>Next date</Trans>
         </Field>
+        {!minimal && isWideWidth && (
+          <Field width="flex">
+            <Trans>Repeats</Trans>
+          </Field>
+        )}
         <Field width={120}>
           <Trans>Status</Trans>
         </Field>
         <Field width={100} style={{ textAlign: 'right' }}>
           <Trans>Amount</Trans>
         </Field>
-        {!minimal && (
-          <Field width={80} style={{ textAlign: 'center' }}>
-            <Trans>Recurring</Trans>
-          </Field>
-        )}
+        {!minimal && <Field width={100} />}
         {!minimal && <Field width={40} />}
       </TableHeader>
       <Table

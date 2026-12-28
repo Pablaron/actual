@@ -1,7 +1,7 @@
 import { enUS } from 'date-fns/locale';
 import i18next from 'i18next';
 
-import { getRecurringDescription } from '#util/schedule';
+import { getFrequencyLabel, getRecurringDescription } from '#util/schedule';
 
 // getRecurringDescription uses the full English sentence as the translation
 // key, so with no resources i18next echoes the key back with interpolation
@@ -11,6 +11,21 @@ void i18next.init({
   interpolation: {
     escapeValue: false,
   },
+});
+
+describe('getFrequencyLabel', () => {
+  it('leaves out the day', () => {
+    expect(getFrequencyLabel({ frequency: 'monthly' })).toBe('Every month');
+    expect(getFrequencyLabel({ frequency: 'yearly', interval: 1 })).toBe(
+      'Every year',
+    );
+  });
+
+  it('includes the interval', () => {
+    expect(getFrequencyLabel({ frequency: 'weekly', interval: 2 })).toBe(
+      'Every 2 weeks',
+    );
+  });
 });
 
 describe('getRecurringDescription', () => {

@@ -73,9 +73,7 @@ export function SidebarSettings() {
     <SettingsGroup title={t('Sidebar')}>
       <SettingsRow
         title={t('Pages')}
-        description={t(
-          'Choose which pages appear in the sidebar and drag them into the order you prefer. Pages you switch off can be found here in Settings.',
-        )}
+        description={t('Pages you switch off move to Settings.')}
         control={
           <Button variant="bare" onPress={onResetToDefault}>
             <Trans>Reset to default</Trans>
@@ -103,7 +101,6 @@ export function SidebarSettings() {
       </SettingsRow>
       <SettingsRow
         title={t('Start page')}
-        description={t("Actual's home page.")}
         htmlFor="settings-sidebarStartPage"
         control={
           <Select

@@ -11,7 +11,7 @@ export class SchedulesPage {
     this.page = page;
 
     this.addNewScheduleButton = this.page.getByRole('button', {
-      name: 'Add new schedule',
+      name: 'Add schedule',
     });
     this.schedulesTableRow = this.page.getByTestId('table').getByTestId('row');
   }

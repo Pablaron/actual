@@ -192,14 +192,7 @@ export function ThemeSettings() {
 
   if (showInstaller) {
     return (
-      <SettingsGroup
-        title={t('Themes')}
-        description={
-          <Trans>
-            <span>Themes</span> change the user interface colors.
-          </Trans>
-        }
-      >
+      <SettingsGroup title={t('Themes')}>
         <View style={{ padding: spacing.lg }}>
           <ThemeInstaller
             onInstall={handleInstall}
@@ -217,14 +210,7 @@ export function ThemeSettings() {
   }
 
   return (
-    <SettingsGroup
-      title={t('Themes')}
-      description={
-        <Trans>
-          <span>Themes</span> change the user interface colors.
-        </Trans>
-      }
-    >
+    <SettingsGroup title={t('Themes')}>
       <SettingsRow
         title={t('Theme')}
         control={

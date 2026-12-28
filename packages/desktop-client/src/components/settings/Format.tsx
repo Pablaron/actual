@@ -1,6 +1,6 @@
 // @ts-strict-ignore
 import React from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 import { Select } from '@actual-app/components/select';
 import { theme } from '@actual-app/components/theme';
@@ -49,15 +49,7 @@ export function FormatSettings() {
   });
 
   return (
-    <SettingsGroup
-      title={t('Formatting')}
-      description={
-        <Trans>
-          <span>Formatting</span> does not affect how budget data is stored, and
-          can be changed at any time.
-        </Trans>
-      }
-    >
+    <SettingsGroup title={t('Formatting')}>
       <SettingsRow
         title={t('Number format')}
         control={

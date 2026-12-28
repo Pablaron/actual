@@ -3,8 +3,6 @@ import React, { memo, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { SvgRightArrow2 } from '@actual-app/components/icons/v0';
-import { SpaceBetween } from '@actual-app/components/space-between';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
@@ -21,6 +19,12 @@ import {
 
 import { ActionExpression } from './ActionExpression';
 import { ConditionExpression } from './ConditionExpression';
+
+// Rules read as plain lines of text in the table, without a box around each.
+const expressionStyle = {
+  backgroundColor: 'transparent',
+  padding: '2px 0',
+};
 
 type RuleRowProps = {
   rule: RuleEntity;
@@ -101,27 +105,23 @@ export const RuleRow = memo(
           selected={selected}
         />
 
-        <Cell name="stage" width={50} plain style={{ color: theme.tableText }}>
-          {rule.stage && (
+        <Field width="flex" style={{ padding: '10px 5px' }} truncate={false}>
+          <View style={{ alignItems: 'flex-start', gap: 3 }}>
+            {rule.stage && (
+              <View
+                data-testid="stage"
+                style={{
+                  backgroundColor: theme.pillBackgroundSelected,
+                  color: theme.pillTextSelected,
+                  borderRadius: 4,
+                  padding: '3px 5px',
+                }}
+              >
+                {translateRuleStage(rule.stage)}
+              </View>
+            )}
             <View
-              style={{
-                alignSelf: 'flex-start',
-                margin: 5,
-                backgroundColor: theme.pillBackgroundSelected,
-                color: theme.pillTextSelected,
-                borderRadius: 4,
-                padding: '3px 5px',
-              }}
-            >
-              {translateRuleStage(rule.stage)}
-            </View>
-          )}
-        </Cell>
-
-        <Field width="flex" style={{ padding: '15px 0' }} truncate={false}>
-          <SpaceBetween style={{ alignItems: 'center' }}>
-            <View
-              style={{ flex: 1, alignItems: 'flex-start' }}
+              style={{ alignItems: 'flex-start', maxWidth: '100%' }}
               data-testid="conditions"
             >
               {rule.conditions.map((cond, i) => (
@@ -133,67 +133,65 @@ export const RuleRow = memo(
                   value={cond.value}
                   options={cond.options}
                   prefix={i > 0 ? friendlyOp(rule.conditionsOp) : null}
-                  style={i !== 0 && { marginTop: 3 }}
+                  style={expressionStyle}
                 />
               ))}
             </View>
-
-            <Text>
-              <SvgRightArrow2
-                style={{ width: 12, height: 12, color: theme.tableText }}
-              />
-            </Text>
-
-            <View
-              style={{ flex: 1, alignItems: 'flex-start' }}
-              data-testid="actions"
-            >
-              {hasSplits
-                ? actionSplits.map((split, i) => (
-                    <View
-                      key={split.id}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'flex-start',
-                        marginTop: i > 0 ? 3 : 0,
-                        padding: '5px',
-                        borderColor: theme.tableBorder,
-                        borderWidth: '1px',
-                        borderRadius: '5px',
-                      }}
-                    >
-                      <Text
-                        size="medium"
-                        style={{
-                          color: theme.pageTextLight,
-                          marginBottom: 6,
-                        }}
-                      >
-                        {i ? t('Split {{num}}', { num: i }) : t('Apply to all')}
-                      </Text>
-                      {split.actions.map((action, j) => (
-                        <ActionExpression
-                          key={j}
-                          {...action}
-                          style={j !== 0 && { marginTop: 3 }}
-                        />
-                      ))}
-                    </View>
-                  ))
-                : rule.actions.map((action, i) => (
-                    <ActionExpression
-                      key={i}
-                      {...action}
-                      style={i !== 0 && { marginTop: 3 }}
-                    />
-                  ))}
-            </View>
-          </SpaceBetween>
+          </View>
         </Field>
 
-        <Cell name="edit" plain style={{ padding: '0 15px', paddingLeft: 5 }}>
+        <Field width="flex" style={{ padding: '10px 5px' }} truncate={false}>
+          <View style={{ alignItems: 'flex-start' }} data-testid="actions">
+            {hasSplits
+              ? actionSplits.map((split, i) => (
+                  <View
+                    key={split.id}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'flex-start',
+                      marginTop: i > 0 ? 3 : 0,
+                      padding: '5px',
+                      borderColor: theme.tableBorder,
+                      borderWidth: '1px',
+                      borderRadius: '5px',
+                    }}
+                  >
+                    <Text
+                      size="medium"
+                      style={{
+                        color: theme.pageTextLight,
+                        marginBottom: 6,
+                      }}
+                    >
+                      {i ? t('Split {{num}}', { num: i }) : t('Apply to all')}
+                    </Text>
+                    {split.actions.map((action, j) => (
+                      <ActionExpression
+                        key={j}
+                        {...action}
+                        style={expressionStyle}
+                      />
+                    ))}
+                  </View>
+                ))
+              : rule.actions.map((action, i) => (
+                  <ActionExpression
+                    key={i}
+                    {...action}
+                    style={expressionStyle}
+                  />
+                ))}
+          </View>
+        </Field>
+
+        <Cell
+          name="edit"
+          width={76}
+          plain
+          style={{ alignItems: 'flex-end', paddingRight: 15 }}
+        >
           <Button onPress={() => onEditRule(rule)}>
             <Trans>Edit</Trans>
           </Button>

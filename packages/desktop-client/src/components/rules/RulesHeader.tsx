@@ -19,8 +19,9 @@ export function RulesHeader() {
           dispatchSelected({ type: 'select-all', isRangeSelect: e.shiftKey })
         }
       />
-      <Cell value={t('Stage')} width={50} />
-      <Cell value={t('Rule')} width="flex" />
+      <Cell value={t('When')} width="flex" />
+      <Cell value={t('Then')} width="flex" />
+      <Cell value="" width={76} />
     </TableHeader>
   );
 }

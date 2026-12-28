@@ -3,13 +3,11 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
-import { SvgAdd } from '@actual-app/components/icons/v1';
 import {
   SvgCalendar,
   SvgSearchAlternate,
 } from '@actual-app/components/icons/v2';
 import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
 import { send } from '@actual-app/core/platform/client/connection';
 import { q } from '@actual-app/core/shared/query';
 import type { ScheduleEntity } from '@actual-app/core/types/models';
@@ -96,13 +94,12 @@ export function Schedules() {
     <ErrorBoundary FallbackComponent={FeatureErrorFallback}>
       <ManagePage
         actions={
-          <Button variant="primary" onPress={onAdd}>
-            <SvgAdd
-              width={10}
-              height={10}
-              style={{ marginRight: spacing.xs }}
-            />
-            <Trans>Add new schedule</Trans>
+          <Button
+            variant="primary"
+            onPress={onAdd}
+            style={{ padding: '8px 14px', borderRadius: 9, fontWeight: 600 }}
+          >
+            <Trans>Add schedule</Trans>
           </Button>
         }
         search={
@@ -146,6 +143,7 @@ export function Schedules() {
           onSelect={onEdit}
           onAction={onAction}
           style={{ backgroundColor: theme.tableBackground }}
+          isSizedToContent
         />
       </ManagePage>
     </ErrorBoundary>
