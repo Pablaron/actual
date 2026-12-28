@@ -34,6 +34,8 @@ import { AutoSizingBudgetTable } from './DynamicBudgetTable';
 import * as envelopeBudget from './envelope/EnvelopeBudgetComponents';
 import { EnvelopeBudgetProvider } from './envelope/EnvelopeBudgetContext';
 import { clampMonth } from './MonthsContext';
+import { simpleBudgetComponents } from './simple/SimpleBudgetComponents';
+import { useIsSimpleBudget } from './simple/useIsSimpleBudget';
 import * as trackingBudget from './tracking/TrackingBudgetComponents';
 import { TrackingBudgetProvider } from './tracking/TrackingBudgetContext';
 import { prewarmAllMonths, prewarmMonth } from './util';
@@ -50,7 +52,8 @@ export function Budget() {
   const { data: bounds } = useQuery(budgetBoundsQueries.bounds());
   const [budgetType = 'envelope'] = useSyncedPref('budgetType');
   const [maxMonthsPref] = useGlobalPref('maxMonths');
-  const maxMonths = maxMonthsPref || 1;
+  const isSimpleBudget = useIsSimpleBudget();
+  const maxMonths = isSimpleBudget ? 1 : maxMonthsPref || 1;
   const [initialized, setInitialized] = useState(false);
   const { data: { grouped: categoryGroups } = { grouped: [] } } =
     useCategories();
@@ -288,10 +291,14 @@ export type BudgetComponents = {
 };
 
 export function useBudgetComponents(): BudgetComponents {
+  const isSimpleBudget = useIsSimpleBudget();
   const [budgetType = 'envelope'] = useSyncedPref('budgetType');
   const envelopeComponents = useEnvelopeBudgetComponents();
   const trackingComponents = useTrackingBudgetComponents();
 
+  if (isSimpleBudget) {
+    return simpleBudgetComponents;
+  }
   return budgetType === 'envelope' ? envelopeComponents : trackingComponents;
 }
 

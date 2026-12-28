@@ -126,7 +126,7 @@ describe('deriveAccentCss', () => {
   it('matches the built-in values when given the built-in accent', () => {
     const builtIn = declarations(lightThemeCss);
     const derived = declarations(
-      deriveAccentCss('light', ':root { --color-accent: #8719e0; }'),
+      deriveAccentCss('light', ':root { --color-accent: #0b5fa3; }'),
     );
 
     expect(Object.keys(derived)).toHaveLength(12);
@@ -176,7 +176,7 @@ describe('deriveAccentCss', () => {
 
   it('resolves a reference to a built-in token', () => {
     const noticeBackground = declarations(darkThemeCss).noticeBackground;
-    expect(noticeBackground).toBe('var(--palette-green800)');
+    expect(noticeBackground).toBe('var(--palette-blue800)');
 
     expect(
       deriveAccentCss(
@@ -184,7 +184,7 @@ describe('deriveAccentCss', () => {
         ':root { --color-accent: var(--color-noticeBackground); }',
       ),
     ).toBe(
-      deriveAccentCss('dark', `:root { --color-accent: ${palette.green800}; }`),
+      deriveAccentCss('dark', `:root { --color-accent: ${palette.blue800}; }`),
     );
   });
 

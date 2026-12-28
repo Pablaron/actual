@@ -27,6 +27,7 @@ test.describe('Budget', () => {
   });
 
   test('renders the summary information: available funds, overspent, budgeted and for next month', async () => {
+    await budgetPage.showSeveralMonths();
     const summary = budgetPage.budgetSummary.first();
 
     await expect(summary.getByText('Available funds')).toBeVisible({
@@ -52,6 +53,7 @@ test.describe('Budget', () => {
 
   test('budget table is rendered', async () => {
     await expect(budgetPage.budgetTable).toBeVisible();
+    await budgetPage.showSeveralMonths();
     expect(await budgetPage.getTableTotals()).toEqual({
       budgeted: expect.any(Number),
       spent: expect.any(Number),
@@ -80,13 +82,36 @@ test.describe('Budget', () => {
     await expect(menu.getByRole('button', { name: 'Rename' })).toBeVisible();
   });
 
-  test('right clicking budget name opens context menu', async () => {
-    await page.getByTestId('budget-name').click({ button: 'right' });
-    const menu = page.getByRole('menu');
-    await expect(menu).toBeVisible();
+  test('the sidebar offers to rename the budget and switch file', async () => {
     await expect(
-      menu.getByRole('button', { name: 'Switch file' }),
+      page.getByRole('button', { name: 'Switch file' }),
     ).toBeVisible();
+    await page.getByRole('button', { name: 'Rename budget' }).click();
+    await expect(
+      page.getByRole('textbox', { name: 'Budget name' }),
+    ).toBeVisible();
+  });
+
+  test('sets a goal, funds it and undoes the funding', async () => {
+    // Cover the demo's overspending and leave money to budget.
+    await budgetPage.setBudgetedAmount('Clothing', '90');
+    await budgetPage.setBudgetedAmount('Mortgage', '0');
+    const row = budgetPage.budgetTable
+      .getByTestId('row')
+      .filter({ hasText: 'Savings' })
+      .first();
+    const budgetedBefore = await row.getByTestId('budget').innerText();
+
+    await budgetPage.setMonthlyGoal('Savings', '500');
+    await expect(row.getByTestId('goal')).toContainText('to fund');
+
+    await page.getByRole('button', { name: /^Fund goals/ }).click();
+    await expect(row.getByTestId('goal')).not.toContainText('to fund');
+    await expect(row.getByTestId('budget')).not.toHaveText(budgetedBefore);
+
+    await page.getByRole('button', { name: 'Undo' }).last().click();
+    await expect(row.getByTestId('budget')).toHaveText(budgetedBefore);
+    await expect(row.getByTestId('goal')).toContainText('to fund');
   });
 });
 

@@ -23,6 +23,9 @@ import { useContextMenu } from '#hooks/useContextMenu';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
+import { SIMPLE_CELL_PADDING, SIMPLE_NAME_WIDTH } from './simple/layout';
+import { useIsSimpleBudget } from './simple/useIsSimpleBudget';
+
 type SidebarGroupProps = {
   group: CategoryGroupEntity;
   editing?: boolean;
@@ -65,6 +68,8 @@ export function SidebarGroup({
   const isGoalTemplatesEnabled = useFeatureFlag('goalTemplatesEnabled');
   const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
+
+  const isSimpleBudget = useIsSimpleBudget();
 
   const temporary = group.id === 'new';
   const canSortCategories =
@@ -128,11 +133,13 @@ export function SidebarGroup({
     >
       {!dragPreview && (
         <SvgExpandArrow
+          className={isSimpleBudget && !collapsed ? 'hover-visible' : undefined}
           width={8}
           height={8}
           style={{
             marginRight: 5,
             marginLeft: 5,
+            ...(isSimpleBudget && { order: 1, marginRight: 0 }),
             flexShrink: 0,
             transition: 'transform .1s',
             transform: collapsed ? 'rotate(-90deg)' : '',
@@ -152,7 +159,7 @@ export function SidebarGroup({
       </div>
       {!dragPreview && (
         <>
-          <View style={{ marginLeft: 5, flexShrink: 0 }}>
+          <View style={{ marginLeft: 5, flexShrink: 0, order: 2 }}>
             <Button
               variant="bare"
               className="hover-visible"
@@ -162,12 +169,13 @@ export function SidebarGroup({
               <SvgCheveronDown width={14} height={14} />
             </Button>
           </View>
-          <View style={{ flex: 1 }} />
+          <View style={{ flex: 1, order: 2 }} />
           <View
             style={{
               flexShrink: 0,
               flexDirection: 'row',
               alignItems: 'center',
+              order: 2,
             }}
           >
             <Tooltip content={t('Add category')} disablePointerEvents>
@@ -200,8 +208,12 @@ export function SidebarGroup({
       innerRef={innerRef}
       style={{
         ...style,
-        width: 200 + 100 * categoryExpandedState,
-        backgroundColor: theme.budgetHeaderCurrentMonth,
+        width: isSimpleBudget
+          ? SIMPLE_NAME_WIDTH
+          : 200 + 100 * categoryExpandedState,
+        backgroundColor: isSimpleBudget
+          ? theme.budgetCurrentMonth
+          : theme.budgetHeaderCurrentMonth,
         overflow: 'hidden',
         '& .hover-visible': {
           display: 'none',
@@ -242,9 +254,15 @@ export function SidebarGroup({
           }
         }}
         onBlur={() => onEdit(null)}
-        style={{ fontWeight: 600 }}
+        style={{
+          fontWeight: 600,
+          ...(isSimpleBudget && {
+            paddingLeft: SIMPLE_CELL_PADDING,
+            color: theme.tableHeaderText,
+          }),
+        }}
         inputProps={{
-          style: { marginLeft: 20 },
+          style: { marginLeft: isSimpleBudget ? 0 : 20 },
           placeholder: temporary ? t('New group name') : '',
         }}
       />

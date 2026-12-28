@@ -8,6 +8,8 @@ import { Row } from '#components/table';
 
 import { RenderMonths } from './RenderMonths';
 import { SidebarGroup } from './SidebarGroup';
+import { SIMPLE_GROUP_ROW_HEIGHT } from './simple/layout';
+import { useIsSimpleBudget } from './simple/useIsSimpleBudget';
 
 import { useBudgetComponents } from '.';
 
@@ -35,13 +37,17 @@ export function IncomeGroup({
   onToggleCollapse,
   onShowNewCategory,
 }: IncomeGroupProps) {
+  const isSimpleBudget = useIsSimpleBudget();
   const { IncomeGroupComponent: MonthComponent } = useBudgetComponents();
   return (
     <Row
       collapsed
+      height={isSimpleBudget ? SIMPLE_GROUP_ROW_HEIGHT : undefined}
       style={{
         fontWeight: 600,
-        backgroundColor: theme.budgetHeaderCurrentMonth, //use budget color
+        backgroundColor: isSimpleBudget
+          ? theme.budgetCurrentMonth
+          : theme.budgetHeaderCurrentMonth, //use budget color
       }}
     >
       <SidebarGroup

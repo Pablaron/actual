@@ -20,6 +20,8 @@ import { useDragRef } from '#hooks/useDragRef';
 
 import { RenderMonths } from './RenderMonths';
 import { SidebarCategory } from './SidebarCategory';
+import { SIMPLE_ROW_HEIGHT } from './simple/layout';
+import { useIsSimpleBudget } from './simple/useIsSimpleBudget';
 
 import { useBudgetComponents } from '.';
 
@@ -72,12 +74,14 @@ export function ExpenseCategory({
     onDrop: onReorder,
   });
 
+  const isSimpleBudget = useIsSimpleBudget();
   const { ExpenseCategoryComponent: MonthComponent } = useBudgetComponents();
 
   return (
     <Row
       innerRef={dropRef}
       collapsed
+      height={isSimpleBudget ? SIMPLE_ROW_HEIGHT : undefined}
       style={{
         backgroundColor: theme.budgetCurrentMonth,
         opacity: cat.hidden || categoryGroup?.hidden ? 0.5 : undefined,

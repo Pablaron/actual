@@ -10,7 +10,7 @@ import { EnvelopeBudgetSummaryModal } from './mobile-envelope-budget-summary-mod
 import { TrackingBudgetSummaryModal } from './mobile-tracking-budget-summary-modal';
 
 export class MobileBudgetPage {
-  readonly MONTH_HEADER_DATE_FORMAT = "MMMM ''yy";
+  readonly MONTH_HEADER_DATE_FORMAT = 'MMMM yyyy';
 
   readonly page: Page;
   readonly heading: Locator;
@@ -55,7 +55,7 @@ export class MobileBudgetPage {
 
     // Envelope budget summary buttons
     this.toBudgetButton = this.budgetTableHeader.getByRole('button', {
-      name: 'To Budget',
+      name: 'To be budgeted',
     });
     this.overbudgetedButton = this.budgetTableHeader.getByRole('button', {
       name: 'Overbudgeted',
@@ -174,15 +174,30 @@ export class MobileBudgetPage {
   }
 
   async #getButtonForCategory(categoryName: string | RegExp) {
-    return this.categoryRows.getByRole('button', {
-      name: categoryName,
-      exact: true,
+    // The button also says how the category's goal is doing.
+    return this.categoryRows.getByRole('button').filter({
+      has: this.page
+        .getByTestId('category-name')
+        .getByText(categoryName, { exact: true }),
     });
   }
 
   async openCategoryMenu(categoryName: string | RegExp) {
     const categoryButton = await this.#getButtonForCategory(categoryName);
     await categoryButton.click();
+
+    // An envelope budget opens the category's goal first.
+    const categorySettings = this.page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Category settings' });
+    const rename = this.page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Rename' });
+    await categorySettings.or(rename).first().waitFor();
+    if (await categorySettings.isVisible()) {
+      await categorySettings.click();
+      await rename.waitFor();
+    }
 
     return new CategoryMenuModal(this.page.getByRole('dialog'));
   }
@@ -202,6 +217,18 @@ export class MobileBudgetPage {
       return button;
     }
 
+    if (await this.#isSimpleBudget()) {
+      button = this.page
+        .getByRole('dialog')
+        .getByRole('button', { name: buttonSelector });
+      if (!(await button.isVisible())) {
+        const categoryButton = await this.#getButtonForCategory(categoryName);
+        await categoryButton.click();
+      }
+      await button.waitFor();
+      return button;
+    }
+
     await this.toggleVisibleColumns();
     button = this.budgetTable.getByRole('button', { name: buttonSelector });
 
@@ -212,6 +239,33 @@ export class MobileBudgetPage {
     throw new Error(
       `${buttonType} button for category ${categoryName} could not be located on the page.`,
     );
+  }
+
+  /** An envelope budget shows these amounts in the category's own sheet. */
+  async #isSimpleBudget() {
+    return await this.toBudgetButton
+      .or(this.overbudgetedButton)
+      .first()
+      .isVisible();
+  }
+
+  async #getCellText(buttonType: 'Budgeted' | 'Spent', categoryName: string) {
+    const button = await this.#getButtonForCell(buttonType, categoryName);
+    const text = await button.textContent();
+    const sheet = this.page.getByRole('dialog').last();
+    if (await sheet.isVisible()) {
+      await this.page.keyboard.press('Escape');
+      await sheet.waitFor({ state: 'hidden' });
+    }
+    return text;
+  }
+
+  async getBudgetedText(categoryName: string) {
+    return await this.#getCellText('Budgeted', categoryName);
+  }
+
+  async getSpentText(categoryName: string) {
+    return await this.#getCellText('Spent', categoryName);
   }
 
   async getButtonForBudgeted(categoryName: string) {
@@ -226,12 +280,13 @@ export class MobileBudgetPage {
     const budgetedButton = await this.getButtonForBudgeted(categoryName);
     await budgetedButton.click();
 
-    return new BudgetMenuModal(this.page.getByRole('dialog'));
+    return new BudgetMenuModal(this.page.getByRole('dialog').last());
   }
 
   async openSpentPage(categoryName: string) {
     const spentButton = await this.getButtonForSpent(categoryName);
     await spentButton.click();
+    await this.page.getByRole('dialog').waitFor({ state: 'hidden' });
 
     return new MobileAccountPage(this.page);
   }

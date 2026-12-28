@@ -14,15 +14,13 @@ import { Card } from '@actual-app/components/card';
 import { AnimatedLoading } from '@actual-app/components/icons/AnimatedLoading';
 import { SvgLogo } from '@actual-app/components/icons/logo';
 import {
-  SvgArrowThinLeft,
-  SvgArrowThinRight,
+  SvgCheveronLeft,
   SvgCheveronRight,
 } from '@actual-app/components/icons/v1';
 import {
   SvgArrowButtonDown1,
   SvgCalendar,
 } from '@actual-app/components/icons/v2';
-import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
@@ -46,6 +44,7 @@ import {
 } from '#budget';
 import { closeBudget } from '#budgetfiles/budgetfilesSlice';
 import { clampMonth } from '#components/budget/MonthsContext';
+import { SimpleBudgetProvider } from '#components/budget/simple/SimpleBudgetContext';
 import { prewarmMonth } from '#components/budget/util';
 import { FinancialText } from '#components/FinancialText';
 import { MobilePageHeader, Page } from '#components/Page';
@@ -540,6 +539,7 @@ export function BudgetPage() {
       padding={0}
       header={
         <MobilePageHeader
+          hasWideTitle
           title={
             <MonthSelector
               month={startMonth}
@@ -590,7 +590,7 @@ export function BudgetPage() {
           }}
         >
           {({ onRefresh }) => (
-            <>
+            <SimpleBudgetProvider month={startMonth} hasGoalPanel={false}>
               <Banners month={startMonth} onBudgetAction={onBudgetAction} />
               <BudgetTable
                 // This key forces the whole table rerender when the number
@@ -604,7 +604,7 @@ export function BudgetPage() {
                 onEditCategoryGroup={onOpenCategoryGroupMenuModal}
                 onEditCategory={onOpenCategoryMenuModal}
               />
-            </>
+            </SimpleBudgetProvider>
           )}
         </SyncRefresh>
       </SheetNameProvider>
@@ -622,11 +622,13 @@ function Banners({ month, onBudgetAction }) {
       style={{ backgroundColor: theme.mobilePageBackground }}
     >
       <UncategorizedTransactionsBanner />
-      <OverspendingBanner
-        month={month}
-        onBudgetAction={onBudgetAction}
-        budgetType={budgetType}
-      />
+      {budgetType === 'tracking' && (
+        <OverspendingBanner
+          month={month}
+          onBudgetAction={onBudgetAction}
+          budgetType={budgetType}
+        />
+      )}
       {budgetType === 'envelope' && (
         <OverbudgetedBanner month={month} onBudgetAction={onBudgetAction} />
       )}
@@ -972,8 +974,8 @@ function MonthSelector({
   const nextEnabled = month < monthBounds.end;
 
   const arrowButtonStyle = {
-    padding: 10,
-    margin: 2,
+    padding: 6,
+    margin: 0,
   };
 
   return (
@@ -992,23 +994,21 @@ function MonthSelector({
         onPress={onPrevMonth}
         style={{ ...arrowButtonStyle, opacity: prevEnabled ? 1 : 0.6 }}
       >
-        <SvgArrowThinLeft width="15" height="15" />
+        <SvgCheveronLeft width="20" height="20" style={{ flexShrink: 0 }} />
       </Button>
       <Button
         variant="bare"
         style={{
           textAlign: 'center',
-          fontSize: 16,
-          fontWeight: 500,
+          fontSize: 17,
+          fontWeight: 700,
         }}
         onPress={() => {
           onOpenMonthMenu?.(month);
         }}
         data-month={month}
       >
-        <Text style={styles.underlinedText}>
-          {monthUtils.format(month, "MMMM ''yy", locale)}
-        </Text>
+        {monthUtils.format(month, 'MMMM yyyy', locale)}
       </Button>
       <Button
         aria-label={t('Next month')}
@@ -1017,7 +1017,7 @@ function MonthSelector({
         onPress={onNextMonth}
         style={{ ...arrowButtonStyle, opacity: nextEnabled ? 1 : 0.6 }}
       >
-        <SvgArrowThinRight width="15" height="15" />
+        <SvgCheveronRight width="20" height="20" style={{ flexShrink: 0 }} />
       </Button>
     </View>
   );

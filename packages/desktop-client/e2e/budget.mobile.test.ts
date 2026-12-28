@@ -70,8 +70,7 @@ async function getAverageMonthAmounts(
   }
 
   for (let i = 0; i < numberOfMonths; i++) {
-    const spentButton = await budgetPage.getButtonForSpent(categoryName);
-    const spent = await spentButton.textContent();
+    const spent = await budgetPage.getSpentText(categoryName);
 
     if (!spent) {
       throw new Error('Failed to get average month amounts');
@@ -371,10 +370,9 @@ budgetTypes.forEach(budgetType => {
       // Set to 123.00
       await budgetMenuModal.setBudgetAmount(`${budgetAmount}00`);
 
-      const budgetedButton =
-        await budgetPage.getButtonForBudgeted(categoryName);
-
-      await expect(budgetedButton).toHaveText(amountToCurrency(budgetAmount));
+      await expect
+        .poll(() => budgetPage.getBudgetedText(categoryName))
+        .toBe(amountToCurrency(budgetAmount));
       await expect(page).toMatchThemeScreenshots();
     });
 
@@ -382,12 +380,9 @@ budgetTypes.forEach(budgetType => {
       const budgetPage = await navigation.goToBudgetPage();
 
       const categoryName = await budgetPage.getCategoryNameForRow(3);
-      const budgetedButton =
-        await budgetPage.getButtonForBudgeted(categoryName);
-
       await budgetPage.goToPreviousMonth();
 
-      const lastMonthBudget = await budgetedButton.textContent();
+      const lastMonthBudget = await budgetPage.getBudgetedText(categoryName);
 
       if (!lastMonthBudget) {
         throw new Error('Failed to get last month budget');
@@ -397,7 +392,9 @@ budgetTypes.forEach(budgetType => {
 
       await copyLastMonthBudget(budgetPage, categoryName);
 
-      await expect(budgetedButton).toHaveText(lastMonthBudget);
+      await expect
+        .poll(() => budgetPage.getBudgetedText(categoryName))
+        .toBe(lastMonthBudget);
       await expect(page).toMatchThemeScreenshots();
     });
 
@@ -420,12 +417,9 @@ budgetTypes.forEach(budgetType => {
           setBudgetAverageFn,
         );
 
-        const budgetedButton =
-          await budgetPage.getButtonForBudgeted(categoryName);
-
-        await expect(budgetedButton).toHaveText(
-          amountToCurrency(Math.abs(averageSpent)),
-        );
+        await expect
+          .poll(() => budgetPage.getBudgetedText(categoryName))
+          .toBe(amountToCurrency(Math.abs(averageSpent)));
         await expect(page).toMatchThemeScreenshots();
       });
     });
@@ -466,15 +460,12 @@ budgetTypes.forEach(budgetType => {
         .click();
       await expect(automationsModal).toBeHidden();
 
-      const budgetedButton =
-        await budgetPage.getButtonForBudgeted(categoryName);
-
       const budgetMenuModal = await budgetPage.openBudgetMenu(categoryName);
       await budgetMenuModal.applyBudgetTemplate();
 
-      await expect(budgetedButton).toHaveText(
-        amountToCurrency(amountToTemplate),
-      );
+      await expect
+        .poll(() => budgetPage.getBudgetedText(categoryName))
+        .toBe(amountToCurrency(amountToTemplate));
       await expect(page).toMatchThemeScreenshots();
     });
 

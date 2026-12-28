@@ -19,7 +19,7 @@ export class BudgetPage {
     this.budgetTable = page.getByTestId('budget-table');
     this.budgetTableTotals = this.budgetTable.getByTestId('budget-totals');
     this.selectedMonthButton = page.getByTestId('selected-budget-month');
-    this.nextMonthButton = page.getByTitle('Next month');
+    this.nextMonthButton = page.getByRole('button', { name: 'Next month' });
     this.budgetTableScrollContainer = page.getByTestId(
       'budget-table-scroll-container',
     );
@@ -44,9 +44,19 @@ export class BudgetPage {
     await this.budgetTable.waitFor(...options);
   }
 
+  /** Bring back the detailed table with a summary for each month. */
+  async showSeveralMonths() {
+    await this.page.getByRole('button', { name: 'Budget menu' }).click();
+    await this.page
+      .getByRole('button', { name: 'Show several months' })
+      .click();
+    await this.budgetTableTotals.waitFor();
+  }
+
   async getTotalBudgeted() {
     const totalBudgetedText = await this.budgetTableTotals
       .getByTestId(/total-budgeted$/)
+      .first()
       .textContent();
 
     if (!totalBudgetedText) {
@@ -59,6 +69,7 @@ export class BudgetPage {
   async getTotalSpent() {
     const totalSpentText = await this.budgetTableTotals
       .getByTestId(/total-spent$/)
+      .first()
       .textContent();
 
     if (!totalSpentText) {
@@ -71,6 +82,7 @@ export class BudgetPage {
   async getTotalLeftover() {
     const totalLeftoverText = await this.budgetTableTotals
       .getByTestId(/total-leftover$/)
+      .first()
       .textContent();
 
     if (!totalLeftoverText) {
@@ -104,6 +116,21 @@ export class BudgetPage {
     await input.waitFor({ state: 'visible' });
     await input.fill(amount);
     await input.press('Enter');
+  }
+
+  /** Set a goal that repeats every month, without funding it yet. */
+  async setMonthlyGoal(categoryName: string, amount: string) {
+    await this.budgetTable
+      .getByTestId('row')
+      .filter({ hasText: categoryName })
+      .first()
+      .getByTestId('goal')
+      .getByRole('button')
+      .click();
+    await this.page.getByLabel('I need').fill(amount);
+    await this.page.getByLabel('Repeats').click();
+    await this.page.getByRole('button', { name: 'Every month' }).click();
+    await this.page.getByRole('button', { name: 'Only set goal' }).click();
   }
 
   async getSelectedMonth() {

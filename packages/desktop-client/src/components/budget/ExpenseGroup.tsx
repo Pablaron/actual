@@ -20,6 +20,8 @@ import { useDragRef } from '#hooks/useDragRef';
 
 import { RenderMonths } from './RenderMonths';
 import { SidebarGroup } from './SidebarGroup';
+import { SIMPLE_GROUP_ROW_HEIGHT, SIMPLE_ROW_HEIGHT } from './simple/layout';
+import { useIsSimpleBudget } from './simple/useIsSimpleBudget';
 
 import { useBudgetComponents } from '.';
 
@@ -87,15 +89,21 @@ export function ExpenseGroup({
     },
   });
 
+  const isSimpleBudget = useIsSimpleBudget();
+  const groupRowHeight = isSimpleBudget ? SIMPLE_GROUP_ROW_HEIGHT : ROW_HEIGHT;
+  const categoryRowHeight = isSimpleBudget ? SIMPLE_ROW_HEIGHT : ROW_HEIGHT;
   const { ExpenseGroupComponent: MonthComponent } = useBudgetComponents();
 
   return (
     <Row
       collapsed
+      height={groupRowHeight}
       style={{
         fontWeight: 600,
         opacity: group.hidden ? 0.33 : undefined,
-        backgroundColor: theme.budgetHeaderCurrentMonth, //use budget colors
+        backgroundColor: isSimpleBudget
+          ? theme.budgetCurrentMonth
+          : theme.budgetHeaderCurrentMonth, //use budget colors
       }}
     >
       {dragState && !dragState.preview && dragState.type === 'group' && (
@@ -106,8 +114,9 @@ export function ExpenseGroup({
             left: 0,
             right: 0,
             height: collapsed
-              ? ROW_HEIGHT - 1
-              : (1 + group.categories.length) * (ROW_HEIGHT - 1) + 1,
+              ? groupRowHeight - 1
+              : groupRowHeight +
+                group.categories.length * (categoryRowHeight - 1),
             zIndex: 10000,
           }}
         >

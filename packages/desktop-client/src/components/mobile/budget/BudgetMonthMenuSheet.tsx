@@ -42,7 +42,7 @@ export function BudgetMonthMenuSheet({
   return (
     <MobileSheet
       name={name}
-      title={monthUtils.format(month, "MMMM ''yy", locale)}
+      title={monthUtils.format(month, 'MMMM yyyy', locale)}
     >
       {({ close }) => (
         <>

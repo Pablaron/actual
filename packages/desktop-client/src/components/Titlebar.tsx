@@ -37,6 +37,10 @@ import * as bindings from '#spreadsheet/bindings';
 import { AccountSyncCheck } from './accounts/AccountSyncCheck';
 import { AnimatedRefresh } from './AnimatedRefresh';
 import { MonthCountSelector } from './budget/MonthCountSelector';
+import {
+  useIsSimpleBudget,
+  useSeveralMonths,
+} from './budget/simple/useIsSimpleBudget';
 import { Link } from './common/Link';
 import { HelpMenu } from './HelpMenu';
 import { LoggedInUser } from './LoggedInUser';
@@ -253,6 +257,12 @@ function ServerSyncButton({ style, isMobile = false }: ServerSyncButtonProps) {
 
 function BudgetTitlebar() {
   const [maxMonths, setMaxMonthsPref] = useGlobalPref('maxMonths');
+  const isSimpleBudget = useIsSimpleBudget();
+  const [showsSeveralMonths, setShowsSeveralMonths] = useSeveralMonths();
+
+  if (isSimpleBudget) {
+    return null;
+  }
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -260,6 +270,11 @@ function BudgetTitlebar() {
         maxMonths={maxMonths || 1}
         onChange={value => setMaxMonthsPref(value)}
       />
+      {showsSeveralMonths && (
+        <Button variant="bare" onPress={() => setShowsSeveralMonths(false)}>
+          <Trans>Show one month</Trans>
+        </Button>
+      )}
     </View>
   );
 }

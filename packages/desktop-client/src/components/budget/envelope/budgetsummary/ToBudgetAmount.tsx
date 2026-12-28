@@ -1,5 +1,5 @@
 import React from 'react';
-import type { CSSProperties, MouseEventHandler } from 'react';
+import type { CSSProperties, MouseEventHandler, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Block } from '@actual-app/components/block';
@@ -27,6 +27,8 @@ type ToBudgetAmountProps = {
   onClick?: () => void;
   onContextMenu?: MouseEventHandler;
   isTotalsListTooltipDisabled?: boolean;
+  /** Replaces the default label above the amount */
+  label?: ReactNode;
 };
 
 export function ToBudgetAmount({
@@ -36,6 +38,7 @@ export function ToBudgetAmount({
   onClick,
   isTotalsListTooltipDisabled = false,
   onContextMenu,
+  label,
 }: ToBudgetAmountProps) {
   const { t } = useTranslation();
   const sheetName = useEnvelopeSheetName(envelopeBudget.toBudget);
@@ -56,7 +59,9 @@ export function ToBudgetAmount({
 
   return (
     <View style={{ alignItems: 'center', ...style }}>
-      <Block>{isNegative ? t('Overbudgeted:') : t('To Budget:')}</Block>
+      {label ?? (
+        <Block>{isNegative ? t('Overbudgeted:') : t('To Budget:')}</Block>
+      )}
       <View>
         <Tooltip
           content={

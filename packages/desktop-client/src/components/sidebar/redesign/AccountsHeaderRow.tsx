@@ -76,11 +76,13 @@ export function AccountsHeaderRow({
         isToggledOn={isSearchOpen}
         onPress={onToggleSearch}
       />
-      <SidebarIconButton
-        Icon={SvgAdd}
-        label={t('Add account')}
-        onPress={onAddAccount}
-      />
+      <View data-testid="sidebar-add-account">
+        <SidebarIconButton
+          Icon={SvgAdd}
+          label={t('Add account')}
+          onPress={onAddAccount}
+        />
+      </View>
       <View style={{ flex: 1 }} />
       <Link
         variant="internal"

@@ -53,11 +53,7 @@ for (const viewport of [
           : budgetPage.selectedBudgetMonthButton;
 
       async function expectLastMonth(month: string) {
-        if (budgetPage instanceof BudgetPage) {
-          await budgetPage.nextMonthButton.click();
-        } else {
-          await expect(budgetPage.nextMonthButton).toBeDisabled();
-        }
+        await expect(budgetPage.nextMonthButton).toBeDisabled();
         await expect(selected).toHaveAttribute('data-month', month);
       }
 
@@ -84,6 +80,9 @@ for (const viewport of [
 
     if (viewport.name === 'desktop') {
       test('keeps every displayed column inside the range', async () => {
+        if (budgetPage instanceof BudgetPage) {
+          await budgetPage.showSeveralMonths();
+        }
         await page.setViewportSize({ width: 1800, height: 900 });
         await page.evaluate(() =>
           window.$send('save-global-prefs', { maxMonths: 3 }),

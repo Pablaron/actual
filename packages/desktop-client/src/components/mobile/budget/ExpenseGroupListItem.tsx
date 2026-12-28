@@ -27,6 +27,7 @@ import { envelopeBudget, trackingBudget } from '#spreadsheet/bindings';
 
 import { getColumnWidth, ROW_HEIGHT } from './BudgetTable';
 import { ExpenseCategoryList } from './ExpenseCategoryList';
+import { SIMPLE_CARD_STYLE, SimpleGroupBalance } from './SimpleGroupBalance';
 
 type ExpenseGroupListItemProps = ComponentPropsWithoutRef<
   typeof GridListItem<CategoryGroupEntity>
@@ -57,6 +58,7 @@ export function ExpenseGroupListItem({
   ...props
 }: ExpenseGroupListItemProps) {
   const { value: categoryGroup } = props;
+  const [budgetType = 'envelope'] = useSyncedPref('budgetType');
 
   const categories = useMemo(
     () =>
@@ -85,6 +87,7 @@ export function ExpenseGroupListItem({
         style={{
           marginTop: 4,
           marginBottom: 4,
+          ...(budgetType === 'envelope' && SIMPLE_CARD_STYLE),
         }}
       >
         <ExpenseGroupHeader
@@ -134,6 +137,9 @@ export function ExpenseGroupHeader({
   onToggleCollapse,
   isHidden,
 }: ExpenseGroupHeaderProps) {
+  const [budgetType = 'envelope'] = useSyncedPref('budgetType');
+  const isEnvelope = budgetType === 'envelope';
+
   return (
     <View
       data-testid="category-group-row"
@@ -148,9 +154,11 @@ export function ExpenseGroupHeader({
         paddingLeft: 5,
         paddingRight: 5,
         opacity: isHidden ? 0.5 : undefined,
-        backgroundColor: monthUtils.isCurrentMonth(month)
-          ? theme.budgetHeaderCurrentMonth
-          : theme.budgetHeaderOtherMonth,
+        backgroundColor: isEnvelope
+          ? theme.budgetCurrentMonth
+          : monthUtils.isCurrentMonth(month)
+            ? theme.budgetHeaderCurrentMonth
+            : theme.budgetHeaderOtherMonth,
       }}
     >
       <ExpenseGroupName
@@ -160,11 +168,18 @@ export function ExpenseGroupHeader({
         onToggleCollapse={onToggleCollapse}
         show3Columns={show3Columns}
       />
-      <ExpenseGroupCells
-        group={categoryGroup}
-        show3Columns={show3Columns}
-        showBudgetedColumn={showBudgetedColumn}
-      />
+      {isEnvelope ? (
+        <SimpleGroupBalance
+          binding={envelopeBudget.groupBalance(categoryGroup.id)}
+          isCollapsed={isCollapsed(categoryGroup.id)}
+        />
+      ) : (
+        <ExpenseGroupCells
+          group={categoryGroup}
+          show3Columns={show3Columns}
+          showBudgetedColumn={showBudgetedColumn}
+        />
+      )}
     </View>
   );
 }
@@ -184,6 +199,7 @@ function ExpenseGroupName({
   onToggleCollapse,
   show3Columns,
 }: ExpenseGroupNameProps) {
+  const [budgetType = 'envelope'] = useSyncedPref('budgetType');
   const sidebarColumnWidth = getColumnWidth({
     show3Columns,
     isSidebar: true,
@@ -234,7 +250,7 @@ function ExpenseGroupName({
       <Button
         variant="bare"
         style={{
-          maxWidth: sidebarColumnWidth,
+          maxWidth: budgetType === 'tracking' ? sidebarColumnWidth : '100%',
         }}
         onPress={() => onEditCategoryGroup(group.id)}
       >
@@ -248,7 +264,7 @@ function ExpenseGroupName({
           <Text
             style={{
               ...styles.lineClamp(2),
-              width: sidebarColumnWidth,
+              ...(budgetType === 'tracking' && { width: sidebarColumnWidth }),
               textAlign: 'left',
               ...styles.smallText,
               fontWeight: '500',

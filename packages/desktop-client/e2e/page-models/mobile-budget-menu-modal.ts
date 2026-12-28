@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
 export class BudgetMenuModal {
@@ -35,7 +36,11 @@ export class BudgetMenuModal {
   }
 
   async close() {
-    await this.page.keyboard.press('Escape');
+    // The category's own sheet can be open underneath, so close both.
+    await expect(async () => {
+      await this.page.keyboard.press('Escape');
+      await expect(this.locator).toBeHidden({ timeout: 500 });
+    }).toPass();
   }
 
   async setBudgetAmount(newAmount: string) {

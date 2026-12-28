@@ -28,6 +28,7 @@ import { envelopeBudget, trackingBudget } from '#spreadsheet/bindings';
 import { BalanceCell } from './BalanceCell';
 import { BudgetCell } from './BudgetCell';
 import { getColumnWidth, ROW_HEIGHT } from './BudgetTable';
+import { SimpleExpenseCategoryRow } from './SimpleExpenseCategoryRow';
 import { SpentCell } from './SpentCell';
 
 type ExpenseCategoryNameProps = {
@@ -443,6 +444,26 @@ export function ExpenseCategoryListItem({
     void navigate(`/categories/${category.id}?month=${month}`);
   }, [category, month, navigate]);
 
+  const onOpenCategory = () => {
+    if (!category) {
+      return;
+    }
+    dispatch(
+      pushModal({
+        modal: {
+          name: 'category-goal',
+          options: {
+            categoryId: category.id,
+            month,
+            onBudgetAction,
+            onShowActivity,
+            onEditCategory,
+          },
+        },
+      }),
+    );
+  };
+
   if (!category) {
     return null;
   }
@@ -460,30 +481,41 @@ export function ExpenseCategoryListItem({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          paddingLeft: 5,
-          paddingRight: 5,
+          paddingLeft: budgetType === 'envelope' ? 8 : 5,
+          paddingRight: budgetType === 'envelope' ? 8 : 5,
           borderBottomWidth: 1,
           opacity: isHidden ? 0.5 : undefined,
-          backgroundColor: monthUtils.isCurrentMonth(month)
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
+          backgroundColor:
+            budgetType === 'envelope' || monthUtils.isCurrentMonth(month)
+              ? theme.budgetCurrentMonth
+              : theme.budgetOtherMonth,
         }}
       >
-        <ExpenseCategoryName
-          category={category}
-          onEditCategory={onEditCategory}
-          show3Columns={show3Columns}
-        />
-        <ExpenseCategoryCells
-          key={`${category.id}-${show3Columns}-${showBudgetedColumn}`}
-          category={category}
-          month={month}
-          onBudgetAction={onBudgetAction}
-          show3Columns={show3Columns}
-          showBudgetedColumn={showBudgetedColumn}
-          onOpenBalanceMenu={onOpenBalanceMenu}
-          onShowActivity={onShowActivity}
-        />
+        {budgetType === 'envelope' ? (
+          <SimpleExpenseCategoryRow
+            category={category}
+            onOpenCategory={onOpenCategory}
+            onOpenBalanceMenu={onOpenBalanceMenu}
+          />
+        ) : (
+          <>
+            <ExpenseCategoryName
+              category={category}
+              onEditCategory={onEditCategory}
+              show3Columns={show3Columns}
+            />
+            <ExpenseCategoryCells
+              key={`${category.id}-${show3Columns}-${showBudgetedColumn}`}
+              category={category}
+              month={month}
+              onBudgetAction={onBudgetAction}
+              show3Columns={show3Columns}
+              showBudgetedColumn={showBudgetedColumn}
+              onOpenBalanceMenu={onOpenBalanceMenu}
+              onShowActivity={onShowActivity}
+            />
+          </>
+        )}
       </View>
     </GridListItem>
   );
