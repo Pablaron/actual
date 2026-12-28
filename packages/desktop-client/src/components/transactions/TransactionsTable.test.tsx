@@ -62,7 +62,7 @@ vi.mock('../../hooks/useSyncedPref', () => ({
   useSyncedPref: vi.fn().mockReturnValue([undefined, vi.fn()]),
 }));
 vi.mock('../../hooks/useFeatureFlag', () => ({
-  useFeatureFlag: vi.fn(() => false),
+  useFeatureFlag: vi.fn((name: string) => name === 'schedules'),
 }));
 
 const accounts = [generateAccount('Bank of America')];

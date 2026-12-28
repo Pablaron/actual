@@ -14,6 +14,7 @@ import { validForTransfer } from '@actual-app/core/shared/transfer';
 import type { TransactionEntity } from '@actual-app/core/types/models';
 
 import { SelectedItemsButton } from '#components/table';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useSchedules } from '#hooks/useSchedules';
 import { useSelectedItems } from '#hooks/useSelected';
 import { pushModal } from '#modals/modalsSlice';
@@ -69,6 +70,7 @@ export function SelectedTransactionsButton({
 }: SelectedTransactionsButtonProps) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const areSchedulesEnabled = useFeatureFlag('schedules');
   const selectedItems = useSelectedItems();
   const selectedIds = useMemo(() => [...selectedItems], [selectedItems]);
 
@@ -104,13 +106,14 @@ export function SelectedTransactionsButton({
 
   const linked = useMemo(() => {
     return (
+      areSchedulesEnabled &&
       !types.preview &&
       selectedIds.every(id => {
         const t = getTransaction(id);
         return t && t.schedule;
       })
     );
-  }, [types.preview, selectedIds, getTransaction]);
+  }, [areSchedulesEnabled, types.preview, selectedIds, getTransaction]);
 
   const twoTransactions: [TransactionEntity, TransactionEntity] | undefined =
     useMemo(() => {
@@ -268,6 +271,7 @@ export function SelectedTransactionsButton({
     () =>
       !types.trans || linked ? onViewSchedule() : onLinkSchedule(selectedIds),
     {
+      enabled: areSchedulesEnabled,
       scopes: ['app'],
     },
     [onLinkSchedule, onViewSchedule, linked, selectedIds],
@@ -346,11 +350,12 @@ export function SelectedTransactionsButton({
                     } as const,
                   ]
                 : [
-                    {
-                      name: 'link-schedule',
-                      text: t('Link schedule'),
-                      key: 'S',
-                    } as const,
+                    areSchedulesEnabled &&
+                      ({
+                        name: 'link-schedule',
+                        text: t('Link schedule'),
+                        key: 'S',
+                      } as const),
                     {
                       name: 'create-rule',
                       text: t('Create rule'),

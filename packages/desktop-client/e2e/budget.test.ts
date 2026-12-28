@@ -109,6 +109,7 @@ test.describe('Budget', () => {
     await expect(row.getByTestId('goal')).not.toContainText('to fund');
     await expect(row.getByTestId('budget')).not.toHaveText(budgetedBefore);
 
+    await expect(page.getByText(/^Goals funded with/)).toBeVisible();
     // The newest message comes first and is the only one that takes clicks.
     await page.getByRole('button', { name: 'Undo' }).first().click();
     await expect(row.getByTestId('budget')).toHaveText(budgetedBefore);

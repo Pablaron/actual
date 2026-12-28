@@ -1,5 +1,6 @@
 export type FeatureFlag =
   | 'newSidebarUI'
+  | 'schedules'
   | 'goalTemplatesEnabled'
   | 'goalTemplatesUIEnabled'
   | 'actionTemplating'

@@ -49,6 +49,9 @@ export function handleGlobalEvents(store: AppStore, queryClient: QueryClient) {
   );
 
   const unlistenSchedulesOffline = listen('schedules-offline', () => {
+    if (String(store.getState().prefs.synced['flags.schedules']) !== 'true') {
+      return;
+    }
     store.dispatch(
       pushModal({ modal: { name: 'schedule-posts-offline-notification' } }),
     );

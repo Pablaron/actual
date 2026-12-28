@@ -40,7 +40,28 @@ test.describe('Settings', () => {
     expect(download.suggestedFilename()).toMatch(/^\d{4}-\d{2}-\d{2}-.*.zip$/);
   });
 
+  test('hides schedules until they are turned on', async () => {
+    const schedulesLink = page.getByRole('link', { name: 'Schedules' });
+    const upcomingRows = page
+      .getByTestId('transaction-table')
+      .getByText('Upcoming');
+
+    await expect(schedulesLink).toHaveCount(0);
+    await navigation.goToAccountPage('Bank of America');
+    await expect(page.getByTestId('transaction-table')).toBeVisible();
+    await expect(page.getByTestId('row').nth(3)).toBeVisible();
+    await expect(upcomingRows).toHaveCount(0);
+
+    settingsPage = await navigation.goToSettingsPage();
+    await settingsPage.enableExperimentalFeature('Schedules');
+    await expect(schedulesLink).toBeVisible();
+    await navigation.goToAccountPage('Bank of America');
+    await expect(upcomingRows.first()).toBeVisible();
+  });
+
   test('moves pages between the sidebar and settings', async () => {
+    await settingsPage.enableExperimentalFeature('Schedules');
+    await settingsPage.goToSection('General');
     await settingsPage.settings
       .locator('label[for="toggle-sidebar-item-payees"]')
       .click();

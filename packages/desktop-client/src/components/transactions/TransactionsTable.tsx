@@ -125,6 +125,7 @@ import type {
   OnDragChangeCallback,
   OnDropCallback,
 } from '#hooks/useDragDrop';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useMergedRefs } from '#hooks/useMergedRefs';
 import { usePrevious } from '#hooks/usePrevious';
@@ -2523,7 +2524,9 @@ function NewTransaction({
 }: NewTransactionProps) {
   const error = transactions[0].error;
   const isDeposit = transactions[0].amount > 0;
-  const isFuture = isFutureTransaction(transactions[0]);
+  const areSchedulesEnabled = useFeatureFlag('schedules');
+  const canSchedule =
+    areSchedulesEnabled && isFutureTransaction(transactions[0]);
 
   const childTransactions = transactions.filter(
     t => t.parent_id === transactions[0].id,
@@ -2612,7 +2615,7 @@ function NewTransaction({
         >
           <Trans>Cancel</Trans>
         </Button>
-        {isFuture && (
+        {canSchedule && (
           <Button
             style={{ marginRight: 10, padding: '4px 10px' }}
             onPress={onSchedule}
@@ -3147,6 +3150,7 @@ export const TransactionTable = forwardRef(
     const { t } = useTranslation();
 
     const dispatch = useDispatch();
+    const areSchedulesEnabled = useFeatureFlag('schedules');
     const [showHiddenCategories] = useLocalPref('budget.showHiddenCategories');
     const [upcomingLength = DEFAULT_UPCOMING_SCHEDULE_DAYS] = useSyncedPref(
       'upcomingScheduledTransactionLength',
@@ -3597,7 +3601,9 @@ export const TransactionTable = forwardRef(
       ];
 
       const resolved = getFields(item, fields).filter(
-        f => f !== 'schedule' || (item ? isFutureTransaction(item) : false),
+        f =>
+          f !== 'schedule' ||
+          (areSchedulesEnabled && item ? isFutureTransaction(item) : false),
       );
 
       const isLastSplitChild =
@@ -3607,7 +3613,8 @@ export const TransactionTable = forwardRef(
       }
 
       const parent = rows.find(row => row.id === item.parent_id);
-      const showSchedule = isFutureTransaction(parent ?? item);
+      const showSchedule =
+        areSchedulesEnabled && isFutureTransaction(parent ?? item);
       return [
         ...resolved,
         'cancel',
@@ -3660,7 +3667,11 @@ export const TransactionTable = forwardRef(
       if (e.key === 'Enter') {
         if ((e.metaKey || e.ctrlKey) && e.shiftKey) {
           const current = latestState.current.newTransactions[0];
-          if (!current || !isFutureTransaction(current)) {
+          if (
+            !areSchedulesEnabled ||
+            !current ||
+            !isFutureTransaction(current)
+          ) {
             return;
           }
           e.preventDefault();

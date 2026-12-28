@@ -9,13 +9,17 @@ import { View } from '@actual-app/components/view';
 import { getAutomationExamples } from '#components/budget/goals/automationExamples';
 import type { AutomationEntry } from '#components/budget/goals/automationExamples';
 import { getDisplayTemplateMeta } from '#components/budget/goals/displayTemplateMeta';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 
 type EmptyStateProps = {
   onAdd: (create: () => AutomationEntry) => void;
 };
 
 export function EmptyState({ onAdd }: EmptyStateProps) {
-  const examples = getAutomationExamples();
+  const areSchedulesEnabled = useFeatureFlag('schedules');
+  const examples = getAutomationExamples().filter(
+    example => example.displayType !== 'schedule' || areSchedulesEnabled,
+  );
 
   return (
     <View

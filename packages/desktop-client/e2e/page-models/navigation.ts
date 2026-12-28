@@ -96,7 +96,10 @@ export class Navigation {
     return budgetPage;
   }
 
+  /** Schedules are hidden unless they are turned on in the settings. */
   async goToSchedulesPage() {
+    const settingsPage = await this.goToSettingsPage();
+    await settingsPage.enableExperimentalFeature('Schedules');
     await this.page.getByRole('link', { name: 'Schedules' }).click();
 
     return new SchedulesPage(this.page);

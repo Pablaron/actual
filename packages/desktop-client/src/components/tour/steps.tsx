@@ -192,10 +192,10 @@ function getBudgetTourSteps({ navigate, budgetType }: TourStepDeps): Step[] {
       title: <Trans>Getting Around</Trans>,
       content: (
         <Trans>
-          Commonly used pages live in the sidebar, like your budget, reports,
-          and scheduled transactions. Other less common ones are in{' '}
-          <strong>Settings</strong>, such as the payees, rules and tags pages.
-          You can also change these defaults in <strong>Settings</strong>.
+          Commonly used pages live in the sidebar, like your budget and reports.
+          Other less common ones are in <strong>Settings</strong>, such as the
+          payees, rules and tags pages. You can also change these defaults in{' '}
+          <strong>Settings</strong>.
         </Trans>
       ),
     },

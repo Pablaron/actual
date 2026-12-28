@@ -20,6 +20,7 @@ import type {
 
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { usePayees } from '#hooks/usePayees';
 import { useSchedules } from '#hooks/useSchedules';
 import { SelectedProvider, useSelected } from '#hooks/useSelected';
@@ -109,6 +110,10 @@ export function ruleToString(rule: RuleEntity, data: FilterData) {
   );
 }
 
+export function isScheduleRule(rule: RuleEntity) {
+  return rule.actions.some(action => action.op === 'link-schedule');
+}
+
 type ManageRulesProps = {
   isModal: boolean;
   payeeId: string | null;
@@ -143,8 +148,12 @@ export function ManageRules({
     [payees, accounts, schedules, categories],
   );
 
+  const areSchedulesEnabled = useFeatureFlag('schedules');
   const filteredRules = useMemo(() => {
     const rules = allRules.filter(rule => {
+      if (!areSchedulesEnabled && isScheduleRule(rule)) {
+        return false;
+      }
       const schedule = schedules.find(schedule => schedule.rule === rule.id);
       return schedule ? schedule.completed === false : true;
     });
@@ -158,7 +167,7 @@ export function ManageRules({
             ),
           )
     ).slice(0, 100 + page * 50);
-  }, [allRules, filter, filterData, page, schedules]);
+  }, [allRules, areSchedulesEnabled, filter, filterData, page, schedules]);
 
   const selectedInst = useSelected('manage-rules', filteredRules, []);
   const [hoveredRule, setHoveredRule] = useState(null);

@@ -22,6 +22,7 @@ function renderNav(initialPath: string, sidebarMenuItems?: unknown[]) {
     store.dispatch(
       mergeSyncedPrefs({
         'sidebar-menu-items': JSON.stringify(sidebarMenuItems),
+        'flags.schedules': 'true',
       }),
     );
   }
