@@ -5,6 +5,7 @@ import { Button } from '@actual-app/components/button';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
+import { css } from '@emotion/css';
 
 import type {
   BudgetComponents,
@@ -30,6 +31,14 @@ import { useSimpleBudget } from './SimpleBudgetContext';
 
 const AMOUNT_COLUMNS = 3;
 
+// "Set goal" stays out of the way until the row is pointed at or the button has
+// keyboard focus. Touch screens can't hover, so it always shows there.
+const quietButtonClassName = css({
+  opacity: 0,
+  '[data-testid="row"]:hover &, &[data-focus-visible]': { opacity: 1 },
+  '@media (hover: none)': { opacity: 1 },
+});
+
 function SimpleExpenseCategoryMonth(props: CategoryMonthProps) {
   const { category } = props;
   const { month, goalTargets, goalCategoryId, onOpenGoal } = useSimpleBudget();
@@ -39,6 +48,7 @@ function SimpleExpenseCategoryMonth(props: CategoryMonthProps) {
     useEnvelopeSheetValue(envelopeBudget.catBalance(category.id)) ?? 0;
   const categoryGoal = getCategoryGoal(category);
   const isOpen = goalCategoryId === category.id;
+  const hasGoal = categoryGoal.type !== 'none';
 
   return (
     <View style={{ flex: 1, flexDirection: 'row' }}>
@@ -54,6 +64,7 @@ function SimpleExpenseCategoryMonth(props: CategoryMonthProps) {
       >
         <Button
           variant="bare"
+          className={hasGoal || isOpen ? undefined : quietButtonClassName}
           onPress={() => onOpenGoal(category.id)}
           style={{
             justifyContent: 'flex-start',
@@ -65,8 +76,7 @@ function SimpleExpenseCategoryMonth(props: CategoryMonthProps) {
             padding: '4px 6px',
             fontSize: 13,
             backgroundColor: isOpen ? theme.accentSubtle : undefined,
-            color:
-              categoryGoal.type === 'none' ? theme.accentText : theme.tableText,
+            color: hasGoal ? theme.tableText : theme.pageTextLight,
           }}
         >
           <Text

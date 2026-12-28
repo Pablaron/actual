@@ -45,6 +45,8 @@ export function AccountsHeaderRow({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
+        // A long total moves below the buttons when the sidebar is narrow.
+        flexWrap: 'wrap',
         gap: spacing.xs,
         paddingBlock: spacing.xs,
         paddingInline: spacing.sm,
@@ -83,12 +85,15 @@ export function AccountsHeaderRow({
           onPress={onAddAccount}
         />
       </View>
-      <View style={{ flex: 1 }} />
       <Link
         variant="internal"
         to="/accounts"
         isExactPathMatch
-        style={{ textDecoration: 'none', color: theme.sidebarItemText }}
+        style={{
+          marginLeft: 'auto',
+          textDecoration: 'none',
+          color: theme.sidebarItemText,
+        }}
         activeStyle={{ color: theme.sidebarItemTextSelected }}
       >
         <SidebarBalance
