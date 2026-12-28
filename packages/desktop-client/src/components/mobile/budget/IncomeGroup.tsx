@@ -24,6 +24,7 @@ import { envelopeBudget, trackingBudget } from '#spreadsheet/bindings';
 
 import { getColumnWidth, ROW_HEIGHT } from './BudgetTable';
 import { IncomeCategoryList } from './IncomeCategoryList';
+import { SIMPLE_CARD_STYLE, SimpleGroupBalance } from './SimpleGroupBalance';
 
 type IncomeGroupProps = {
   categoryGroup: CategoryGroupEntity;
@@ -67,23 +68,25 @@ export function IncomeGroup({
 
   return (
     <View>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'flex-end',
-          marginTop: 50,
-          marginBottom: 5,
-          marginRight: 15,
-        }}
-      >
-        {budgetType === 'tracking' && (
+      {budgetType === 'tracking' && (
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            marginTop: 50,
+            marginBottom: 5,
+            marginRight: 15,
+          }}
+        >
           <Label title={t('Budgeted')} style={{ width: columnWidth }} />
-        )}
-        <Label title={t('Received')} style={{ width: columnWidth }} />
-      </View>
+          <Label title={t('Received')} style={{ width: columnWidth }} />
+        </View>
+      )}
 
-      <Card style={{ marginTop: 0 }}>
+      <Card
+        style={budgetType === 'tracking' ? { marginTop: 0 } : SIMPLE_CARD_STYLE}
+      >
         <IncomeGroupHeader
           group={categoryGroup}
           month={month}
@@ -119,6 +122,9 @@ function IncomeGroupHeader({
   onToggleCollapse,
   style,
 }: IncomeGroupHeaderProps) {
+  const [budgetType = 'envelope'] = useSyncedPref('budgetType');
+  const isEnvelope = budgetType === 'envelope';
+
   return (
     <View
       data-testid="category-group-row"
@@ -133,9 +139,11 @@ function IncomeGroupHeader({
         paddingLeft: 5,
         paddingRight: 5,
         opacity: group.hidden ? 0.5 : undefined,
-        backgroundColor: monthUtils.isCurrentMonth(month)
-          ? theme.budgetHeaderCurrentMonth
-          : theme.budgetHeaderOtherMonth,
+        backgroundColor: isEnvelope
+          ? theme.budgetCurrentMonth
+          : monthUtils.isCurrentMonth(month)
+            ? theme.budgetHeaderCurrentMonth
+            : theme.budgetHeaderOtherMonth,
         ...style,
       }}
     >
@@ -145,7 +153,15 @@ function IncomeGroupHeader({
         isCollapsed={isCollapsed}
         onToggleCollapse={onToggleCollapse}
       />
-      <IncomeGroupCells group={group} />
+      {isEnvelope ? (
+        <SimpleGroupBalance
+          binding={envelopeBudget.groupIncomeReceived}
+          isCollapsed={isCollapsed(group.id)}
+          isIncome
+        />
+      ) : (
+        <IncomeGroupCells group={group} />
+      )}
     </View>
   );
 }
@@ -163,6 +179,7 @@ function IncomeGroupName({
   isCollapsed,
   onToggleCollapse,
 }: IncomeGroupNameProps) {
+  const [budgetType = 'envelope'] = useSyncedPref('budgetType');
   const sidebarColumnWidth = getColumnWidth({
     isSidebar: true,
     offset: -13.5,
@@ -201,7 +218,7 @@ function IncomeGroupName({
       <Button
         variant="bare"
         style={{
-          maxWidth: sidebarColumnWidth,
+          maxWidth: budgetType === 'tracking' ? sidebarColumnWidth : '100%',
         }}
         onPress={() => onEdit(group.id)}
       >
@@ -215,7 +232,7 @@ function IncomeGroupName({
           <Text
             style={{
               ...styles.lineClamp(2),
-              width: sidebarColumnWidth,
+              ...(budgetType === 'tracking' && { width: sidebarColumnWidth }),
               textAlign: 'left',
               ...styles.smallText,
             }}

@@ -48,6 +48,8 @@ type MobilePageHeaderProps = {
   style?: CSSProperties;
   leftContent?: ReactNode;
   rightContent?: ReactNode;
+  /** Gives the title more room, for a title with its own buttons. */
+  hasWideTitle?: boolean;
 };
 
 export function MobilePageHeader({
@@ -55,7 +57,11 @@ export function MobilePageHeader({
   style,
   leftContent,
   rightContent,
+  hasWideTitle = false,
 }: MobilePageHeaderProps) {
+  const sideWidth = hasWideTitle ? '20%' : '25%';
+  const titleWidth = hasWideTitle ? '60%' : '50%';
+
   return (
     <View
       style={{
@@ -79,7 +85,7 @@ export function MobilePageHeader({
     >
       <View
         style={{
-          flexBasis: '25%',
+          flexBasis: sideWidth,
           justifyContent: 'flex-start',
           flexDirection: 'row',
         }}
@@ -92,7 +98,7 @@ export function MobilePageHeader({
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
-          flexBasis: '50%',
+          flexBasis: titleWidth,
           fontSize: 17,
           fontWeight: 500,
           overflowY: 'auto',
@@ -105,7 +111,7 @@ export function MobilePageHeader({
       </h1>
       <View
         style={{
-          flexBasis: '25%',
+          flexBasis: sideWidth,
           justifyContent: 'flex-end',
           flexDirection: 'row',
         }}

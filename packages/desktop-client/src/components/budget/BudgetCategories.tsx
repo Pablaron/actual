@@ -20,6 +20,8 @@ import { IncomeGroup } from './IncomeGroup';
 import { IncomeHeader } from './IncomeHeader';
 import { SidebarCategory } from './SidebarCategory';
 import { SidebarGroup } from './SidebarGroup';
+import { SIMPLE_CARD_GAP, SIMPLE_CARD_RADIUS } from './simple/layout';
+import { useIsSimpleBudget } from './simple/useIsSimpleBudget';
 import { separateGroups } from './util';
 
 type BudgetItem =
@@ -39,6 +41,37 @@ type LocalDragState =
   | DragState<CategoryEntity>
   | DragState<CategoryGroupEntity>
   | null;
+
+type BudgetSection = {
+  key: string;
+  isCard: boolean;
+  /** Where the section starts in the whole list */
+  start: number;
+  items: BudgetItem[];
+};
+
+/** Splits the list so that each group can be drawn as its own card. */
+function getSections(items: BudgetItem[]): BudgetSection[] {
+  const sections: BudgetSection[] = [];
+  items.forEach((item, idx) => {
+    if (
+      item.type === 'expense-group' ||
+      item.type === 'income-group' ||
+      item.type === 'income-separator' ||
+      item.type === 'new-group'
+    ) {
+      sections.push({
+        key: 'value' in item ? item.value.id : item.type,
+        isCard: item.type !== 'income-separator',
+        start: idx,
+        items: [item],
+      });
+    } else {
+      sections.at(-1)?.items.push(item);
+    }
+  });
+  return sections;
+}
 
 type BudgetCategoriesProps = {
   categoryGroups: CategoryGroupEntity[];
@@ -77,6 +110,7 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
     onReorderCategory,
     onReorderGroup,
   }) => {
+    const isSimpleBudget = useIsSimpleBudget();
     const [collapsedGroupIds = [], setCollapsedGroupIdsPref] =
       useLocalPref('budget.collapsed');
     const [showHiddenCategories] = useLocalPref('budget.showHiddenCategories');
@@ -234,6 +268,193 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
       }
     }
 
+    const renderItem = (item: BudgetItem, idx: number) => {
+      let content;
+      switch (item.type) {
+        case 'new-group':
+          content = (
+            <Row
+              style={{
+                backgroundColor: isSimpleBudget
+                  ? theme.budgetCurrentMonth
+                  : theme.budgetHeaderCurrentMonth,
+              }}
+            >
+              <SidebarGroup
+                group={{ id: 'new', name: '' }}
+                collapsed={false}
+                editing
+                onSave={_onSaveGroup}
+                onHideNewGroup={onHideNewGroup}
+                onEdit={onEditName}
+              />
+            </Row>
+          );
+          break;
+        case 'new-category':
+          content = (
+            <Row>
+              <SidebarCategory
+                innerRef={null}
+                category={{
+                  name: '',
+                  group: newCategoryForGroup!,
+                  is_income:
+                    newCategoryForGroup ===
+                    categoryGroups.find(g => g.is_income)?.id,
+                  id: 'new',
+                }}
+                editing
+                onSave={_onSaveCategory}
+                onHideNewCategory={onHideNewCategory}
+                onEditName={onEditName!}
+              />
+            </Row>
+          );
+          break;
+
+        case 'expense-group':
+          content = (
+            <ExpenseGroup
+              group={item.value}
+              editingCell={editingCell}
+              collapsed={collapsedGroupIds.includes(item.value.id)}
+              dragState={dragState}
+              onEditName={onEditName}
+              onSave={_onSaveGroup}
+              onDelete={onDeleteGroup}
+              onDragChange={onDragChange}
+              onReorderGroup={onReorderGroup}
+              onReorderCategory={onReorderCategory}
+              onToggleCollapse={onToggleCollapse}
+              onShowNewCategory={onShowNewCategory}
+              onApplyBudgetTemplatesInGroup={onApplyBudgetTemplatesInGroup}
+              onSortCategories={onSortCategories}
+            />
+          );
+          break;
+        case 'expense-category':
+          content = (
+            <ExpenseCategory
+              cat={item.value}
+              categoryGroup={item.group}
+              editingCell={editingCell}
+              dragState={dragState}
+              onEditName={onEditName}
+              onEditMonth={onEditMonth}
+              onSave={_onSaveCategory}
+              onDelete={onDeleteCategory}
+              onDragChange={onDragChange}
+              onReorder={onReorderCategory}
+              onBudgetAction={onBudgetAction}
+              onShowActivity={onShowActivity}
+            />
+          );
+          break;
+        case 'income-separator':
+          content = (
+            <View
+              style={{
+                ...(!isSimpleBudget && {
+                  height: styles.incomeHeaderHeight,
+                  backgroundColor: theme.budgetCurrentMonth,
+                }),
+              }}
+            >
+              <IncomeHeader onShowNewGroup={onShowNewGroup} />
+            </View>
+          );
+          break;
+        case 'income-group':
+          content = (
+            <IncomeGroup
+              group={item.value}
+              editingCell={editingCell}
+              collapsed={collapsedGroupIds.includes(item.value.id)}
+              onEditName={onEditName!}
+              onSave={_onSaveGroup}
+              onSortCategories={onSortCategories}
+              onToggleCollapse={onToggleCollapse}
+              onShowNewCategory={onShowNewCategory!}
+            />
+          );
+          break;
+        case 'income-category':
+          content = (
+            <IncomeCategory
+              cat={item.value}
+              editingCell={editingCell}
+              isLast={idx === items.length - 1}
+              onEditName={onEditName}
+              onEditMonth={onEditMonth}
+              onSave={_onSaveCategory}
+              onDelete={onDeleteCategory}
+              onDragChange={onDragChange}
+              onReorder={onReorderCategory}
+              onBudgetAction={onBudgetAction}
+              onShowActivity={onShowActivity}
+            />
+          );
+          break;
+        default:
+          // @ts-expect-error Error is expected here because "item.type" is "never"
+          throw new Error('Unknown item type: ' + item.type);
+      }
+
+      const pos =
+        idx === 0 ? 'first' : idx === items.length - 1 ? 'last' : null;
+
+      return (
+        <DropHighlightPosContext.Provider
+          key={
+            'value' in item
+              ? item.value.id
+              : item.type === 'income-separator'
+                ? 'separator'
+                : idx
+          }
+          value={pos}
+        >
+          <View
+            style={
+              dragState
+                ? {}
+                : {
+                    ':hover': { backgroundColor: theme.budgetCurrentMonth },
+                  }
+            }
+          >
+            {content}
+          </View>
+        </DropHighlightPosContext.Provider>
+      );
+    };
+
+    if (isSimpleBudget) {
+      return (
+        <View style={{ gap: SIMPLE_CARD_GAP, paddingBottom: 20 }}>
+          {getSections(items).map(({ key, isCard, start, items }) => (
+            <View
+              key={key}
+              style={
+                isCard
+                  ? {
+                      flexShrink: 0,
+                      backgroundColor: theme.budgetCurrentMonth,
+                      border: `1px solid ${theme.tableBorder}`,
+                      borderRadius: SIMPLE_CARD_RADIUS,
+                      overflow: 'hidden',
+                    }
+                  : { flexShrink: 0 }
+              }
+            >
+              {items.map((item, idx) => renderItem(item, start + idx))}
+            </View>
+          ))}
+        </View>
+      );
+    }
+
     return (
       <View
         style={{
@@ -245,161 +466,7 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
           flex: 1,
         }}
       >
-        {items.map((item, idx) => {
-          let content;
-          switch (item.type) {
-            case 'new-group':
-              content = (
-                <Row
-                  style={{ backgroundColor: theme.budgetHeaderCurrentMonth }}
-                >
-                  <SidebarGroup
-                    group={{ id: 'new', name: '' }}
-                    collapsed={false}
-                    editing
-                    onSave={_onSaveGroup}
-                    onHideNewGroup={onHideNewGroup}
-                    onEdit={onEditName}
-                  />
-                </Row>
-              );
-              break;
-            case 'new-category':
-              content = (
-                <Row>
-                  <SidebarCategory
-                    innerRef={null}
-                    category={{
-                      name: '',
-                      group: newCategoryForGroup!,
-                      is_income:
-                        newCategoryForGroup ===
-                        categoryGroups.find(g => g.is_income)?.id,
-                      id: 'new',
-                    }}
-                    editing
-                    onSave={_onSaveCategory}
-                    onHideNewCategory={onHideNewCategory}
-                    onEditName={onEditName!}
-                  />
-                </Row>
-              );
-              break;
-
-            case 'expense-group':
-              content = (
-                <ExpenseGroup
-                  group={item.value}
-                  editingCell={editingCell}
-                  collapsed={collapsedGroupIds.includes(item.value.id)}
-                  dragState={dragState}
-                  onEditName={onEditName}
-                  onSave={_onSaveGroup}
-                  onDelete={onDeleteGroup}
-                  onDragChange={onDragChange}
-                  onReorderGroup={onReorderGroup}
-                  onReorderCategory={onReorderCategory}
-                  onToggleCollapse={onToggleCollapse}
-                  onShowNewCategory={onShowNewCategory}
-                  onApplyBudgetTemplatesInGroup={onApplyBudgetTemplatesInGroup}
-                  onSortCategories={onSortCategories}
-                />
-              );
-              break;
-            case 'expense-category':
-              content = (
-                <ExpenseCategory
-                  cat={item.value}
-                  categoryGroup={item.group}
-                  editingCell={editingCell}
-                  dragState={dragState}
-                  onEditName={onEditName}
-                  onEditMonth={onEditMonth}
-                  onSave={_onSaveCategory}
-                  onDelete={onDeleteCategory}
-                  onDragChange={onDragChange}
-                  onReorder={onReorderCategory}
-                  onBudgetAction={onBudgetAction}
-                  onShowActivity={onShowActivity}
-                />
-              );
-              break;
-            case 'income-separator':
-              content = (
-                <View
-                  style={{
-                    height: styles.incomeHeaderHeight,
-                    backgroundColor: theme.budgetCurrentMonth,
-                  }}
-                >
-                  <IncomeHeader onShowNewGroup={onShowNewGroup} />
-                </View>
-              );
-              break;
-            case 'income-group':
-              content = (
-                <IncomeGroup
-                  group={item.value}
-                  editingCell={editingCell}
-                  collapsed={collapsedGroupIds.includes(item.value.id)}
-                  onEditName={onEditName!}
-                  onSave={_onSaveGroup}
-                  onSortCategories={onSortCategories}
-                  onToggleCollapse={onToggleCollapse}
-                  onShowNewCategory={onShowNewCategory!}
-                />
-              );
-              break;
-            case 'income-category':
-              content = (
-                <IncomeCategory
-                  cat={item.value}
-                  editingCell={editingCell}
-                  isLast={idx === items.length - 1}
-                  onEditName={onEditName}
-                  onEditMonth={onEditMonth}
-                  onSave={_onSaveCategory}
-                  onDelete={onDeleteCategory}
-                  onDragChange={onDragChange}
-                  onReorder={onReorderCategory}
-                  onBudgetAction={onBudgetAction}
-                  onShowActivity={onShowActivity}
-                />
-              );
-              break;
-            default:
-              // @ts-expect-error Error is expected here because "item.type" is "never"
-              throw new Error('Unknown item type: ' + item.type);
-          }
-
-          const pos =
-            idx === 0 ? 'first' : idx === items.length - 1 ? 'last' : null;
-
-          return (
-            <DropHighlightPosContext.Provider
-              key={
-                'value' in item
-                  ? item.value.id
-                  : item.type === 'income-separator'
-                    ? 'separator'
-                    : idx
-              }
-              value={pos}
-            >
-              <View
-                style={
-                  dragState
-                    ? {}
-                    : {
-                        ':hover': { backgroundColor: theme.budgetCurrentMonth },
-                      }
-                }
-              >
-                {content}
-              </View>
-            </DropHighlightPosContext.Provider>
-          );
-        })}
+        {items.map(renderItem)}
       </View>
     );
   },

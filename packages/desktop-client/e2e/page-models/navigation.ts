@@ -72,8 +72,11 @@ export class Navigation {
   }
 
   async goToAccountPage(accountName: string) {
+    const name = new RegExp(`^${accountName}`);
     await this.page
-      .getByRole('link', { name: new RegExp(`^${accountName}`) })
+      .getByRole('row', { name })
+      .or(this.page.getByRole('link', { name }))
+      .first()
       .click();
 
     return new AccountPage(this.page);
@@ -135,7 +138,10 @@ export class Navigation {
       .getByRole('heading', { name: 'Add account' })
       .waitFor({ state: 'visible' });
 
-    await fillReactInput(this.page.getByLabel('Name'), data.name);
+    await fillReactInput(
+      this.page.getByRole('textbox', { name: 'Name:' }),
+      data.name,
+    );
     await fillReactInput(this.page.getByLabel('Balance'), String(data.balance));
 
     if (data.offBudget) {
@@ -160,7 +166,7 @@ export class Navigation {
 
   async rightClickAccount(accountName: string) {
     await this.page
-      .getByRole('link', { name: new RegExp(`^${accountName}`) })
+      .getByRole('row', { name: new RegExp(`^${accountName}`) })
       .click({ button: 'right' });
   }
 

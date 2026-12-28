@@ -8,6 +8,7 @@ import * as monthUtils from '@actual-app/core/shared/months';
 import { SheetNameProvider } from '#hooks/useSheetName';
 
 import { MonthsContext } from './MonthsContext';
+import { useIsSimpleBudget } from './simple/useIsSimpleBudget';
 
 type RenderMonthsProps = {
   children: ReactNode | (({ month }: { month: string }) => ReactNode);
@@ -16,13 +17,16 @@ type RenderMonthsProps = {
 
 export function RenderMonths({ children, style }: RenderMonthsProps) {
   const { months } = useContext(MonthsContext);
+  const isSimpleBudget = useIsSimpleBudget();
 
   return months.map((month, index) => (
     <SheetNameProvider key={index} name={monthUtils.sheetForMonth(month)}>
       <View
         style={{
           flex: 1,
-          borderLeft: '1px solid ' + theme.tableBorder,
+          ...(!isSimpleBudget && {
+            borderLeft: '1px solid ' + theme.tableBorder,
+          }),
           ...style,
         }}
       >

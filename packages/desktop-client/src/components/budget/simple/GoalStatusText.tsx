@@ -1,0 +1,69 @@
+import { Trans } from 'react-i18next';
+
+import { Text } from '@actual-app/components/text';
+import { theme } from '@actual-app/components/theme';
+import type { IntegerAmount } from '@actual-app/core/shared/util';
+import type { TransObjectLiteral } from '@actual-app/core/types/util';
+
+import { FinancialText } from '#components/FinancialText';
+import { useFormat } from '#hooks/useFormat';
+
+import { getGoalStatus } from './goalModel';
+import type { CategoryGoal, MonthTarget } from './goalModel';
+
+type GoalStatusTextProps = {
+  categoryGoal: CategoryGoal;
+  target: MonthTarget | undefined;
+  budgeted: IntegerAmount;
+  balance: IntegerAmount;
+};
+
+export function GoalStatusText({
+  categoryGoal,
+  target,
+  budgeted,
+  balance,
+}: GoalStatusTextProps) {
+  const format = useFormat();
+
+  // An overspent category already says so in red
+  if (!target || balance < 0) {
+    return null;
+  }
+
+  const status = getGoalStatus({
+    goal: categoryGoal.type === 'goal' ? categoryGoal.goal : null,
+    target,
+    budgeted,
+    balance,
+  });
+
+  if (status.type === 'to-fund') {
+    return (
+      <Text
+        data-testid="goal-status"
+        style={{ color: theme.templateNumberUnderFunded, fontWeight: 600 }}
+      >
+        <Trans>
+          <FinancialText>
+            {
+              {
+                amount: format(status.amount, 'financial'),
+              } as TransObjectLiteral
+            }
+          </FinancialText>{' '}
+          to fund
+        </Trans>
+      </Text>
+    );
+  }
+
+  return (
+    <Text
+      data-testid="goal-status"
+      style={{ color: theme.templateNumberFunded, fontWeight: 600 }}
+    >
+      {status.type === 'full' ? <Trans>Full</Trans> : <Trans>On track</Trans>}
+    </Text>
+  );
+}

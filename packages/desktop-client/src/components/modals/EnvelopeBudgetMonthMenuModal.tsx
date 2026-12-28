@@ -19,7 +19,7 @@ export function EnvelopeBudgetMonthMenuModal({
 }: EnvelopeBudgetMonthMenuModalProps) {
   const { t } = useTranslation();
   const locale = useLocale();
-  const displayMonth = monthUtils.format(month, "MMMM ''yy", locale);
+  const displayMonth = monthUtils.format(month, 'MMMM yyyy', locale);
 
   const { items, onMenuSelect } = useBudgetMonthMenu({
     onCopyLastMonthBudget: () => onBudgetAction(month, 'copy-last'),

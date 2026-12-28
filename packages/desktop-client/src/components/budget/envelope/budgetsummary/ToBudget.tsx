@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import type { CSSProperties, MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 
 import { Popover } from '@actual-app/components/popover';
 import { View } from '@actual-app/components/view';
@@ -21,6 +21,7 @@ type ToBudgetProps = {
   style?: CSSProperties;
   amountStyle?: CSSProperties;
   isCollapsed?: boolean;
+  label?: ReactNode;
 };
 export function ToBudget({
   month,
@@ -29,6 +30,7 @@ export function ToBudget({
   style,
   amountStyle,
   isCollapsed = false,
+  label,
 }: ToBudgetProps) {
   const [menuStep, _setMenuStep] = useState<string>('actions');
   const triggerRef = useRef(null);
@@ -83,6 +85,7 @@ export function ToBudget({
           prevMonthName={prevMonthName}
           style={style}
           amountStyle={amountStyle}
+          label={label}
           isTotalsListTooltipDisabled={!isCollapsed || menuOpen}
           onContextMenu={handleContextMenu}
         />

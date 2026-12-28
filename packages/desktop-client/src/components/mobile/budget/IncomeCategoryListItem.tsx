@@ -28,6 +28,7 @@ type IncomeCategoryNameProps = {
 };
 
 function IncomeCategoryName({ category, onEdit }: IncomeCategoryNameProps) {
+  const [budgetType = 'envelope'] = useSyncedPref('budgetType');
   const sidebarColumnWidth = getColumnWidth({
     isSidebar: true,
     offset: -10,
@@ -69,9 +70,11 @@ function IncomeCategoryName({ category, onEdit }: IncomeCategoryNameProps) {
           <Text
             style={{
               ...styles.lineClamp(2),
-              width: sidebarColumnWidth,
+              ...(budgetType === 'tracking' && { width: sidebarColumnWidth }),
               textAlign: 'left',
-              ...styles.smallText,
+              ...(budgetType === 'envelope'
+                ? styles.mediumText
+                : styles.smallText),
             }}
             data-testid="category-name"
           >
@@ -151,6 +154,7 @@ function IncomeCategoryCells({
         <BalanceCell
           binding={balance}
           category={category}
+          isPlain={budgetType === 'envelope'}
           onPress={onPress}
           aria-label={
             budgetType === 'envelope'
@@ -255,9 +259,10 @@ export function IncomeCategoryListItem({
           paddingRight: 5,
           borderBottomWidth: 1,
           opacity: category.hidden ? 0.5 : undefined,
-          backgroundColor: monthUtils.isCurrentMonth(month)
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
+          backgroundColor:
+            budgetType === 'envelope' || monthUtils.isCurrentMonth(month)
+              ? theme.budgetCurrentMonth
+              : theme.budgetOtherMonth,
         }}
       >
         <IncomeCategoryName category={category} onEdit={onEdit} />

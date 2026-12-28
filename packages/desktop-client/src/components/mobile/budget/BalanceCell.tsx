@@ -26,6 +26,7 @@ import { getColumnWidth, PILL_STYLE } from './BudgetTable';
 
 // Room for the goal progress ring, its gap and the pill padding
 const RING_RESERVE = 28;
+const PLAIN_FONT_SIZE = 15;
 
 type BalanceCellProps = {
   binding: Binding<
@@ -34,6 +35,8 @@ type BalanceCellProps = {
   >;
   category: CategoryEntity;
   show3Columns?: boolean;
+  /** Written straight on the row at reading size, instead of in a pill */
+  isPlain?: boolean;
   onPress?: () => void;
   'aria-label'?: string;
 };
@@ -42,6 +45,7 @@ export function BalanceCell({
   binding,
   category,
   show3Columns,
+  isPlain = false,
   onPress,
   'aria-label': ariaLabel,
 }: BalanceCellProps) {
@@ -72,6 +76,7 @@ export function BalanceCell({
       : envelopeBudget.catCarryover(category.id);
 
   const format = useFormat();
+  const fontSize = isPlain ? PLAIN_FONT_SIZE : 12;
 
   return (
     <BalanceWithCarryover
@@ -95,7 +100,7 @@ export function BalanceCell({
               key={value}
               as={Text}
               minFontSizePx={6}
-              maxFontSizePx={12}
+              maxFontSizePx={fontSize}
               mode="oneline"
               className={cx(
                 defaultClassName,
@@ -103,7 +108,8 @@ export function BalanceCell({
                   ...styles.tnum,
                   maxWidth: columnWidth,
                   textAlign: 'right',
-                  fontSize: 12,
+                  fontSize,
+                  ...(isPlain && { fontWeight: 600 }),
                   // AutoTextSize rounds widths, so a fraction of a pixel can overflow
                   ...(hasRing && { textOverflow: 'clip' }),
                 }),
@@ -117,7 +123,7 @@ export function BalanceCell({
           <Button
             variant="bare"
             style={{
-              ...PILL_STYLE,
+              ...(!isPlain && PILL_STYLE),
               // AutoTextSize leaves alignItems on the button, so set it back
               ...(hasRing && { gap: 4, alignItems: 'center' }),
               maxWidth: columnWidth,

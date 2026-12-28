@@ -696,6 +696,17 @@ export type Modal =
       name: 'payee-category-learning';
     }
   | {
+      name: 'category-goal';
+      options: {
+        categoryId: CategoryEntity['id'];
+        month: string;
+        /** On phones, the rest of the category is reached from here too */
+        onBudgetAction?: (month: string, action: string, args: unknown) => void;
+        onShowActivity?: () => void;
+        onEditCategory?: (categoryId: CategoryEntity['id']) => void;
+      };
+    }
+  | {
       name: 'category-automations-edit';
       options: {
         categoryId: CategoryEntity['id'];

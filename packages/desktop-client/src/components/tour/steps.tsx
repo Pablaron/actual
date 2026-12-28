@@ -40,7 +40,10 @@ function findBudgetSummary(): HTMLElement | null {
   return (
     document.querySelector<HTMLElement>(
       `[data-testid="budget-summary"][data-month="${month}"]`,
-    ) ?? document.querySelector<HTMLElement>('[data-testid="budget-summary"]')
+    ) ??
+    document.querySelector<HTMLElement>('[data-testid="budget-summary"]') ??
+    // The one-month budget has no summary, only the amount left to budget.
+    document.querySelector<HTMLElement>('[data-testid="to-budget"]')
   );
 }
 
@@ -143,12 +146,12 @@ function getBudgetTourSteps({ navigate, budgetType }: TourStepDeps): Step[] {
             ),
           }
         : {
-            title: <Trans>To Budget</Trans>,
+            title: <Trans>To Be Budgeted</Trans>,
             content: (
               <Trans>
-                The <strong>To Budget</strong> amount shows the money you have
-                not assigned to a category yet. Aim to bring it to zero, so that
-                all of your money has a job.
+                The <strong>To be budgeted</strong> amount shows the money you
+                have not assigned to a category yet. Aim to bring it to zero, so
+                that all of your money has a job.
               </Trans>
             ),
           }),
@@ -178,8 +181,7 @@ function getBudgetTourSteps({ navigate, budgetType }: TourStepDeps): Step[] {
       content: (
         <Trans>
           Every month gets its own budget. Use the month picker to move between
-          months, and the calendar icons on the left to choose how many months
-          are shown side by side.
+          months.
         </Trans>
       ),
     },

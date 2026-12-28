@@ -18,6 +18,8 @@ import { useContextMenu } from '#hooks/useContextMenu';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
 import { SidebarCategoryButtons } from './SidebarCategoryButtons';
+import { SIMPLE_CELL_PADDING, SIMPLE_NAME_WIDTH } from './simple/layout';
+import { useIsSimpleBudget } from './simple/useIsSimpleBudget';
 
 type SidebarCategoryProps = {
   innerRef: Ref<HTMLDivElement>;
@@ -61,6 +63,8 @@ export function SidebarCategory({
   const { t } = useTranslation();
   const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
+
+  const isSimpleBudget = useIsSimpleBudget();
 
   const temporary = category.id === 'new';
   const triggerRef = useRef(null);
@@ -125,7 +129,9 @@ export function SidebarCategory({
     <View
       innerRef={innerRef}
       style={{
-        width: 200 + 100 * categoryExpandedState,
+        width: isSimpleBudget
+          ? SIMPLE_NAME_WIDTH
+          : 200 + 100 * categoryExpandedState,
         overflow: 'hidden',
         '& .hover-visible': {
           display: 'none',
@@ -173,7 +179,11 @@ export function SidebarCategory({
           }
         }}
         onBlur={() => onEditName(null)}
-        style={{ paddingLeft: 13, ...(isLast && { borderBottomWidth: 0 }) }}
+        style={{
+          paddingLeft: isSimpleBudget ? SIMPLE_CELL_PADDING : 13,
+          ...(isSimpleBudget && { fontWeight: 500 }),
+          ...(isLast && { borderBottomWidth: 0 }),
+        }}
         inputProps={{
           placeholder: temporary ? t('New category name') : '',
         }}

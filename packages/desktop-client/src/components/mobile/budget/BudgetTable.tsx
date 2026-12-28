@@ -33,6 +33,7 @@ import { envelopeBudget, trackingBudget } from '#spreadsheet/bindings';
 
 import { ExpenseGroupList } from './ExpenseGroupList';
 import { IncomeGroup } from './IncomeGroup';
+import { SimpleBudgetTableHeader } from './SimpleBudgetTableHeader';
 
 export const ROW_HEIGHT = 50;
 
@@ -368,18 +369,25 @@ export function BudgetTable({
 
   return (
     <>
-      <BudgetTableHeader
-        month={month}
-        show3Columns={show3Columns}
-        showSpentColumn={showSpentColumn}
-        toggleSpentColumn={toggleSpentColumn}
-        onShowBudgetSummary={onShowBudgetSummary}
-      />
+      {budgetType === 'envelope' ? (
+        <SimpleBudgetTableHeader
+          month={month}
+          onShowBudgetSummary={onShowBudgetSummary}
+        />
+      ) : (
+        <BudgetTableHeader
+          month={month}
+          show3Columns={show3Columns}
+          showSpentColumn={showSpentColumn}
+          toggleSpentColumn={toggleSpentColumn}
+          onShowBudgetSummary={onShowBudgetSummary}
+        />
+      )}
       <PullToRefresh onRefresh={onRefresh}>
         <View
           data-testid="budget-table"
           style={{
-            backgroundColor: theme.pageBackground,
+            backgroundColor: theme.mobilePageBackground,
             minHeight: '100vh',
             paddingBottom: MOBILE_NAV_HEIGHT,
           }}

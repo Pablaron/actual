@@ -15,6 +15,14 @@ import { useBudgetMonthCount } from './BudgetMonthCountContext';
 import { BudgetPageHeader } from './BudgetPageHeader';
 import { BudgetTable } from './BudgetTable';
 import { clampMonth } from './MonthsContext';
+import { GoalPanel } from './simple/GoalPanel';
+import {
+  GOAL_PANEL_MIN_CONTAINER_WIDTH,
+  SIMPLE_TABLE_MAX_WIDTH,
+} from './simple/layout';
+import { SimpleBudgetProvider } from './simple/SimpleBudgetContext';
+import { SimpleBudgetHeader } from './simple/SimpleBudgetHeader';
+import { useIsSimpleBudget } from './simple/useIsSimpleBudget';
 
 function getNumPossibleMonths(width: number, categoryWidth: number) {
   const estimatedTableWidth = width - categoryWidth;
@@ -60,6 +68,8 @@ const DynamicBudgetTable = ({
     width,
     200 + 100 * categoryExpandedState,
   );
+  const isSimpleBudget = useIsSimpleBudget();
+  const hasGoalPanel = width >= GOAL_PANEL_MIN_CONTAINER_WIDTH;
   const numMonths = Math.min(numPossible, maxMonths);
   const maxWidth = 200 + 100 * categoryExpandedState + 500 * numMonths;
 
@@ -155,6 +165,18 @@ const DynamicBudgetTable = ({
     [onBudgetAction, startMonth, isGoalTemplatesEnabled],
   );
 
+  const table = (
+    <BudgetTable
+      type={type}
+      prewarmStartMonth={prewarmStartMonth}
+      startMonth={startMonth}
+      numMonths={numMonths}
+      monthBounds={monthBounds}
+      onBudgetAction={onBudgetAction}
+      {...props}
+    />
+  );
+
   return (
     <View
       style={{
@@ -164,23 +186,47 @@ const DynamicBudgetTable = ({
         opacity: width <= 0 || height <= 0 ? 0 : 1,
       }}
     >
-      <View style={{ width: '100%', maxWidth }}>
+      <View
+        style={{
+          width: '100%',
+          maxWidth: isSimpleBudget ? SIMPLE_TABLE_MAX_WIDTH : maxWidth,
+          ...(isSimpleBudget && { flex: 1, minHeight: 0, padding: '0 12px' }),
+        }}
+      >
         <ErrorBoundary FallbackComponent={FeatureErrorFallback}>
-          <BudgetPageHeader
-            startMonth={prewarmStartMonth}
-            numMonths={numMonths}
-            monthBounds={monthBounds}
-            onMonthSelect={_onMonthSelect}
-          />
-          <BudgetTable
-            type={type}
-            prewarmStartMonth={prewarmStartMonth}
-            startMonth={startMonth}
-            numMonths={numMonths}
-            monthBounds={monthBounds}
-            onBudgetAction={onBudgetAction}
-            {...props}
-          />
+          {isSimpleBudget ? (
+            <SimpleBudgetProvider
+              month={startMonth}
+              hasGoalPanel={hasGoalPanel}
+            >
+              <SimpleBudgetHeader
+                month={startMonth}
+                monthBounds={monthBounds}
+                onMonthSelect={_onMonthSelect}
+              />
+              <View
+                style={{
+                  flex: 1,
+                  minHeight: 0,
+                  flexDirection: 'row',
+                  gap: 20,
+                }}
+              >
+                {table}
+                <GoalPanel />
+              </View>
+            </SimpleBudgetProvider>
+          ) : (
+            <>
+              <BudgetPageHeader
+                startMonth={prewarmStartMonth}
+                numMonths={numMonths}
+                monthBounds={monthBounds}
+                onMonthSelect={_onMonthSelect}
+              />
+              {table}
+            </>
+          )}
         </ErrorBoundary>
       </View>
     </View>

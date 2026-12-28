@@ -2,9 +2,9 @@ import type { TokenDefinition } from './types';
 
 export const colors = {
   accent: {
-    light: 'purple500',
-    dark: 'purple400',
-    midnight: 'purple400',
+    light: 'blue800',
+    dark: 'blue300',
+    midnight: 'blue300',
     description:
       'The one color a theme sets to restyle primary buttons, links, focus rings and selection.',
   },
@@ -33,14 +33,14 @@ export const colors = {
     description: 'Accent text on the tinted surface.',
   },
 
-  pageBackground: { light: 'navy100', dark: 'gray900', midnight: 'gray600' },
+  pageBackground: { light: 'gray80', dark: 'gray900', midnight: 'gray600' },
   pageBackgroundTopLeft: {
-    light: 'navy100',
+    light: 'gray80',
     dark: 'navy800',
     midnight: 'gray800',
   },
   pageBackgroundBottomRight: {
-    light: 'blue150',
+    light: 'gray80',
     dark: 'gray700',
     midnight: 'gray700',
   },
@@ -122,21 +122,21 @@ export const colors = {
     midnight: 'gray150',
   },
 
-  numberPositive: { light: 'green700', dark: 'green300', midnight: 'green300' },
+  numberPositive: { all: { ref: 'accentText' } },
   numberNegative: { light: 'red500', dark: 'red200', midnight: 'red200' },
   numberNeutral: { light: 'navy500', dark: 'navy300', midnight: 'gray300' },
   budgetNumberNegative: { all: { ref: 'numberNegative' } },
   budgetNumberZero: { all: { ref: 'tableTextSubdued' } },
   budgetNumberNeutral: { all: { ref: 'tableText' } },
   budgetNumberPositive: { all: { ref: 'budgetNumberNeutral' } },
-  templateNumberFunded: { all: { ref: 'numberPositive' } },
+  templateNumberFunded: { all: { ref: 'accentText' } },
   templateNumberUnderFunded: {
-    light: 'orange700',
+    light: 'orange800',
     dark: 'orange300',
     midnight: 'orange200',
   },
-  toBudgetPositive: { all: { ref: 'numberPositive' } },
-  toBudgetZero: { all: { ref: 'numberPositive' } },
+  toBudgetPositive: { all: { ref: 'budgetNumberNeutral' } },
+  toBudgetZero: { all: { ref: 'budgetNumberNeutral' } },
   toBudgetNegative: { all: { ref: 'budgetNumberNegative' } },
 
   sidebarBackground: { light: 'navy900', dark: 'navy900', midnight: 'gray900' },
@@ -153,7 +153,7 @@ export const colors = {
     midnight: 'gray700',
   },
   sidebarItemAccentSelected: {
-    all: { accentTextOn: 'sidebarBackground', contrast: 7 },
+    all: { accentTextOn: 'sidebarBackground', contrast: 7.2 },
   },
   sidebarItemBackgroundSelected: {
     all: {
@@ -234,9 +234,9 @@ export const colors = {
     midnight: 'gray100',
   },
   menuAutoCompleteTextHover: {
-    light: 'green150',
-    dark: 'green150',
-    midnight: 'green400',
+    light: 'blue100',
+    dark: 'blue100',
+    midnight: 'blue300',
   },
   menuAutoCompleteTextHeader: {
     all: { accentTextOn: 'menuAutoCompleteBackground', contrast: 7 },
@@ -254,8 +254,8 @@ export const colors = {
 
   modalBackground: { light: 'white', dark: 'gray800', midnight: 'gray700' },
   modalBorder: { light: 'white', dark: 'navy600', midnight: 'gray200' },
-  mobileHeaderBackground: { all: { ref: 'accent' } },
-  mobileHeaderText: { all: { ref: 'accentContrast' } },
+  mobileHeaderBackground: { all: { ref: 'mobilePageBackground' } },
+  mobileHeaderText: { all: { ref: 'pageText' } },
   mobileHeaderTextSubdued: {
     all: {
       raw: 'color-mix(in srgb, var(--color-mobileHeaderText) 75%, transparent)',
@@ -263,7 +263,7 @@ export const colors = {
   },
   mobileHeaderTextHover: { all: { raw: 'rgba(200, 200, 200, 0.15)' } },
   mobilePageBackground: {
-    light: 'navy50',
+    light: 'gray80',
     dark: 'navy700',
     midnight: 'gray900',
   },
@@ -297,7 +297,7 @@ export const colors = {
   },
   buttonMenuBackgroundHover: { all: { raw: 'rgba(200, 200, 200, 0.25)' } },
   buttonMenuBorder: { light: 'navy500', dark: 'navy500', midnight: 'gray500' },
-  buttonMenuSelectedText: { all: 'green800' },
+  buttonMenuSelectedText: { all: 'blue800' },
   buttonMenuSelectedTextHover: { all: 'orange800' },
   buttonMenuSelectedBackground: { all: 'orange200' },
   buttonMenuSelectedBackgroundHover: {
@@ -413,24 +413,24 @@ export const colors = {
   },
 
   noticeBackground: {
-    light: 'green150',
-    dark: 'green800',
-    midnight: 'green600',
+    light: 'blue150',
+    dark: 'blue800',
+    midnight: 'blue700',
   },
   noticeBackgroundLight: {
-    light: 'green100',
-    dark: 'green900',
-    midnight: 'green900',
+    light: 'blue100',
+    dark: 'blue900',
+    midnight: 'blue900',
   },
-  noticeText: { light: 'green700', dark: 'green300', midnight: 'green300' },
+  noticeText: { light: 'blue800', dark: 'blue200', midnight: 'blue200' },
   noticeTextLight: {
-    light: 'green500',
-    dark: 'green500',
-    midnight: 'green400',
+    light: 'blue600',
+    dark: 'blue400',
+    midnight: 'blue400',
   },
-  noticeTextDark: { light: 'green900', dark: 'green150', midnight: 'green150' },
-  noticeTextMenu: { light: 'green200', dark: 'green500', midnight: 'green400' },
-  noticeBorder: { light: 'green500', dark: 'green800', midnight: 'green800' },
+  noticeTextDark: { light: 'blue900', dark: 'blue100', midnight: 'blue100' },
+  noticeTextMenu: { light: 'blue200', dark: 'blue500', midnight: 'blue400' },
+  noticeBorder: { light: 'blue500', dark: 'blue800', midnight: 'blue800' },
   warningBackground: {
     light: 'orange200',
     dark: 'orange800',

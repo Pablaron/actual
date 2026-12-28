@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { ComponentProps } from 'react';
 
 import { Button } from '#Button';
 import { Popover } from '#Popover';
@@ -26,6 +27,9 @@ type MonthPickerProps = {
   locale: string;
   placeholder?: string;
   labels: MonthPickerLabels;
+  /** How the chosen month is written on the button */
+  monthFormat?: 'short' | 'long';
+  variant?: ComponentProps<typeof Button>['variant'];
   id?: string;
   style?: CSSProperties;
   onChange: (month: string) => void;
@@ -42,6 +46,8 @@ export function MonthPicker({
   locale,
   placeholder,
   labels,
+  monthFormat = 'short',
+  variant,
   id,
   style,
   onChange,
@@ -61,7 +67,7 @@ export function MonthPicker({
   }
 
   const label = month
-    ? formatDate(month, locale, { month: 'short', year: 'numeric' })
+    ? formatDate(month, locale, { month: monthFormat, year: 'numeric' })
     : (placeholder ?? '');
 
   return (
@@ -70,6 +76,7 @@ export function MonthPicker({
         id={id}
         ref={triggerRef}
         data-testid="month-picker-trigger"
+        variant={variant}
         onPress={() => (isOpen ? setIsOpen(false) : openPopover())}
         style={{ justifyContent: 'flex-start', ...style }}
       >
