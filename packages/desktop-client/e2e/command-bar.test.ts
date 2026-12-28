@@ -63,17 +63,13 @@ test.describe('Command bar', () => {
       timeout: 10000, // Wait for 10 seconds max for reports to load
     }); // wait for screen to load
 
-    // Navigate to schedule page
+    // Navigate to the payees page
     await page.keyboard.press('ControlOrMeta+k');
     await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowDown'); // Select second suggestion - Schedules
+    await page.keyboard.press('ArrowDown'); // Select second suggestion - Payees
     await expect(page).toMatchThemeScreenshots();
 
     await page.keyboard.press('Enter');
-    await expect(
-      page.getByRole('button', {
-        name: 'Add schedule',
-      }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/payees$/);
   });
 });

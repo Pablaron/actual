@@ -187,7 +187,11 @@ export class MobileNavigation {
     return tagsPage;
   }
 
+  /** Schedules are hidden unless they are turned on in the settings. */
   async goToSchedulesPage() {
+    const settingsPage = await this.goToSettingsPage();
+    await settingsPage.enableExperimentalFeature('Schedules');
+
     return this.navigateToPage(
       'Schedules',
       () => new MobileSchedulesPage(this.page),

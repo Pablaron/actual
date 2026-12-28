@@ -18,6 +18,7 @@ import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { useDrag } from '@use-gesture/react';
 
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useIsTestEnv } from '#hooks/useIsTestEnv';
 import { useScrollListener } from '#hooks/useScrollListener';
 import { setNotificationInset } from '#notifications/notificationsSlice';
@@ -122,6 +123,7 @@ export function MobileNavTabs() {
     };
   }, [dispatch, isNarrowWidth, navbarState]);
 
+  const areSchedulesEnabled = useFeatureFlag('schedules');
   const navTabs = [
     {
       name: t('Budget'),
@@ -147,12 +149,16 @@ export function MobileNavTabs() {
       style: navTabStyle,
       Icon: SvgReports,
     },
-    {
-      name: t('Schedules'),
-      path: '/schedules',
-      style: navTabStyle,
-      Icon: SvgCalendar3,
-    },
+    ...(areSchedulesEnabled
+      ? [
+          {
+            name: t('Schedules'),
+            path: '/schedules',
+            style: navTabStyle,
+            Icon: SvgCalendar3,
+          },
+        ]
+      : []),
     {
       name: t('Settings'),
       path: '/settings',

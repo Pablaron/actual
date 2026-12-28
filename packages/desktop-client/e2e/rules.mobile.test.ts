@@ -25,6 +25,10 @@ test.describe('Mobile Rules', () => {
     await page.goto('/');
     await configurationPage.createTestFile();
 
+    // The demo budget's rules belong to schedules, which are hidden by default
+    const settingsPage = await navigation.goToSettingsPage();
+    await settingsPage.enableExperimentalFeature('Schedules');
+
     // Navigate to rules page and wait for it to load
     rulesPage = await navigation.goToRulesPage();
   });

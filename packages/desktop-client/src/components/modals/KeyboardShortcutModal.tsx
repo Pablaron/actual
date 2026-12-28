@@ -155,6 +155,7 @@ export function KeyboardShortcutModal() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     null,
   );
+  const areSchedulesEnabled = useFeatureFlag('schedules');
   const isGoalTemplatesEnabled = useFeatureFlag('goalTemplatesEnabled');
 
   // In future, we may move this to state and pull overrides from config/db
@@ -345,13 +346,17 @@ export function KeyboardShortcutModal() {
             meta: ctrl,
             description: t('Add transaction and close form'),
           },
-          {
-            id: 'create-schedule-in-new-transaction',
-            shortcut: 'Enter',
-            meta: ctrl,
-            shift: true,
-            description: t('Turn the new transaction into a schedule'),
-          },
+          ...(areSchedulesEnabled
+            ? [
+                {
+                  id: 'create-schedule-in-new-transaction',
+                  shortcut: 'Enter',
+                  meta: ctrl,
+                  shift: true,
+                  description: t('Turn the new transaction into a schedule'),
+                },
+              ]
+            : []),
           {
             id: 'move-right-when-editing',
             shortcut: 'Tab',
@@ -404,11 +409,17 @@ export function KeyboardShortcutModal() {
             shortcut: 'A',
             description: t('Set account for selected transactions'),
           },
-          {
-            id: 'link-or-view-schedule-for-selected-transactions',
-            shortcut: 'S',
-            description: t('Link or view schedule for selected transactions'),
-          },
+          ...(areSchedulesEnabled
+            ? [
+                {
+                  id: 'link-or-view-schedule-for-selected-transactions',
+                  shortcut: 'S',
+                  description: t(
+                    'Link or view schedule for selected transactions',
+                  ),
+                },
+              ]
+            : []),
           {
             id: 'filter-selected-transactions',
             shortcut: 'F',
@@ -439,7 +450,7 @@ export function KeyboardShortcutModal() {
         ],
       },
     ],
-    [t, ctrl, isGoalTemplatesEnabled],
+    [t, ctrl, areSchedulesEnabled, isGoalTemplatesEnabled],
   );
 
   const { isSearching, isInCategory, currentCategory, itemsToShow } =

@@ -1,6 +1,7 @@
 import React, { createContext, useContext } from 'react';
 import type { PropsWithChildren } from 'react';
 
+import { useFeatureFlag } from './useFeatureFlag';
 import { useSchedules } from './useSchedules';
 import type { UseSchedulesProps, UseSchedulesResult } from './useSchedules';
 
@@ -10,14 +11,23 @@ const SchedulesContext = createContext<SchedulesContextValue | undefined>(
   undefined,
 );
 
+// Without schedules, no upcoming transactions or schedule icons show up
+const noSchedules: SchedulesContextValue = {
+  isLoading: false,
+  schedules: [],
+  statuses: new Map(),
+  statusLabels: new Map(),
+};
+
 type SchedulesProviderProps = PropsWithChildren<{
   query?: UseSchedulesProps['query'];
 }>;
 
 export function SchedulesProvider({ query, children }: SchedulesProviderProps) {
-  const data = useSchedules({ query });
+  const areSchedulesEnabled = useFeatureFlag('schedules');
+  const data = useSchedules({ query: areSchedulesEnabled ? query : undefined });
   return (
-    <SchedulesContext.Provider value={data}>
+    <SchedulesContext.Provider value={areSchedulesEnabled ? data : noSchedules}>
       {children}
     </SchedulesContext.Provider>
   );

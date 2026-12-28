@@ -12,6 +12,7 @@ import type { TransactionEntity } from '@actual-app/core/types/models';
 
 import type { ContextMenuItem } from '#contextmenu/types';
 import { useContextMenu } from '#hooks/useContextMenu';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useSchedules } from '#hooks/useSchedules';
 import { useSelectedItems } from '#hooks/useSelected';
 import { pushModal } from '#modals/modalsSlice';
@@ -47,6 +48,7 @@ export function useTransactionRowContextActions({
 }: TransactionRowContextMenuProps) {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const areSchedulesEnabled = useFeatureFlag('schedules');
   const selectedItems = useSelectedItems();
 
   const selectedIds = useMemo(() => {
@@ -92,13 +94,14 @@ export function useTransactionRowContextActions({
 
   const linked = useMemo(() => {
     return (
+      areSchedulesEnabled &&
       !types.preview &&
       selectedIds.every(id => {
         const t = getTransaction(id);
         return t && t.schedule;
       })
     );
-  }, [types.preview, selectedIds, getTransaction]);
+  }, [areSchedulesEnabled, types.preview, selectedIds, getTransaction]);
 
   const canBeSkipped = useMemo(() => {
     const recurringSchedules = selectedSchedules.filter(s => {
@@ -213,7 +216,7 @@ export function useTransactionRowContextActions({
       name: 'link-schedule',
       text: t('Link schedule'),
       onClick: () => onLinkSchedule(selectedIds),
-      hidden: linked,
+      hidden: linked || !areSchedulesEnabled,
     },
     {
       name: 'create-rule',

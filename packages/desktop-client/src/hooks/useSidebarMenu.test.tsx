@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 
+import type { SyncedPrefs } from '@actual-app/core/types/prefs';
 import { act, renderHook } from '@testing-library/react';
 
 import { useIsTestEnv } from '#hooks/useIsTestEnv';
@@ -18,11 +19,12 @@ vi.mock('#hooks/useIsTestEnv', () => ({
   useIsTestEnv: vi.fn(),
 }));
 
-function renderSidebarMenu(initialPath: string) {
+function renderSidebarMenu(initialPath: string, prefs: SyncedPrefs = {}) {
   const store = createTestAppStore();
   store.dispatch(
     mergeSyncedPrefs({
       'sidebar-menu-items': JSON.stringify([{ id: 'reports', hidden: true }]),
+      ...prefs,
     }),
   );
 
@@ -49,17 +51,13 @@ describe('useSidebarMenu', () => {
   it('leaves a hidden reports page out of the sidebar', () => {
     const { sidebarItems } = renderSidebarMenu('/budget').current;
 
-    expect(sidebarItems.map(item => item.id)).toEqual(['budget', 'schedules']);
+    expect(sidebarItems.map(item => item.id)).toEqual(['budget']);
   });
 
   it('shows a hidden reports page in the sidebar while it is open', () => {
     const { sidebarItems } = renderSidebarMenu('/reports/custom').current;
 
-    expect(sidebarItems.map(item => item.id)).toEqual([
-      'budget',
-      'reports',
-      'schedules',
-    ]);
+    expect(sidebarItems.map(item => item.id)).toEqual(['budget', 'reports']);
   });
 
   it('removes a hidden reports page after navigating away', () => {
@@ -74,8 +72,17 @@ describe('useSidebarMenu', () => {
 
     expect(result.current.sidebarItems.map(item => item.id)).toEqual([
       'budget',
-      'schedules',
     ]);
+  });
+
+  it('shows schedules only when they are turned on', () => {
+    const { availableItems } = renderSidebarMenu('/budget').current;
+    expect(availableItems.map(item => item.id)).not.toContain('schedules');
+
+    const { sidebarItems } = renderSidebarMenu('/budget', {
+      'flags.schedules': 'true',
+    }).current;
+    expect(sidebarItems.map(item => item.id)).toEqual(['budget', 'schedules']);
   });
 
   it('never moves a hidden reports page into settings', () => {

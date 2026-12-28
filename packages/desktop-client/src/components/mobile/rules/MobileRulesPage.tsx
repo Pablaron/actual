@@ -12,12 +12,13 @@ import { q } from '@actual-app/core/shared/query';
 import type { RuleEntity } from '@actual-app/core/types/models';
 
 import { Search } from '#components/common/Search';
-import { ruleToString } from '#components/ManageRules';
+import { isScheduleRule, ruleToString } from '#components/ManageRules';
 import { withFilterParam } from '#components/mobile/utils';
 import { MobilePageHeader, Page } from '#components/Page';
 import { SettingsBackButton } from '#components/settings/SettingsBackButton';
 import { useAccounts } from '#hooks/useAccounts';
 import { useCategories } from '#hooks/useCategories';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useNavigate } from '#hooks/useNavigate';
 import { usePayees } from '#hooks/usePayees';
 import { useSchedules } from '#hooks/useSchedules';
@@ -77,8 +78,12 @@ export function MobileRulesPage() {
     return allRules.filter(rule => visibleRuleIdsSet.has(rule.id));
   }, [allRules, visibleRulesParam]);
 
+  const areSchedulesEnabled = useFeatureFlag('schedules');
   const filteredRules = useMemo(() => {
     const rules = visibleRules.filter(rule => {
+      if (!areSchedulesEnabled && isScheduleRule(rule)) {
+        return false;
+      }
       const schedule = schedules.find(schedule => schedule.rule === rule.id);
       return schedule ? schedule.completed === false : true;
     });
@@ -90,7 +95,7 @@ export function MobileRulesPage() {
             getNormalisedString(filter),
           ),
         );
-  }, [visibleRules, filter, filterData, schedules]);
+  }, [visibleRules, areSchedulesEnabled, filter, filterData, schedules]);
 
   const loadRules = useCallback(async () => {
     try {

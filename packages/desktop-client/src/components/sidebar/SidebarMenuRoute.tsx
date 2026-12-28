@@ -8,6 +8,7 @@ import { View } from '@actual-app/components/view';
 import { ManagePageTitleContext } from '#components/common/ManagePage';
 import { Page } from '#components/Page';
 import { SettingsPageTitle } from '#components/settings/SettingsPageTitle';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useSidebarMenu } from '#hooks/useSidebarMenu';
 
 import {
@@ -40,6 +41,11 @@ export function SidebarMenuRoute({
   const { sidebarItems } = useSidebarMenu();
   const itemDetails = useSidebarMenuItemDetails();
   const location = useLocation();
+  const areSchedulesEnabled = useFeatureFlag('schedules');
+
+  if (id === 'schedules' && !areSchedulesEnabled) {
+    return <Navigate to="/budget" replace />;
+  }
 
   const isMobilePage = isNarrowWidth && !isSettingsSectionOnMobile(id);
   const isSettingsPage = isNarrowWidth

@@ -37,6 +37,7 @@ import {
   validateAutomation,
 } from '#components/budget/goals/validateAutomation';
 import { FinancialText } from '#components/FinancialText';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useFormat } from '#hooks/useFormat';
 import { useLocale } from '#hooks/useLocale';
 import { useSchedules } from '#hooks/useSchedules';
@@ -118,6 +119,7 @@ export function GoalEditor({ category, month, onClose }: GoalEditorProps) {
   );
   const [today] = useState(() => new Date());
   const { schedules } = useSchedules({ query: goalSchedulesQuery });
+  const areSchedulesEnabled = useFeatureFlag('schedules');
   const [amountText, setAmountText] = useState(() =>
     savedGoal ? format.forEdit(savedGoal.amount) : '',
   );
@@ -330,9 +332,14 @@ export function GoalEditor({ category, month, onClose }: GoalEditorProps) {
           <Select
             id={kindId}
             value={kind}
-            options={(['amount', ...GOAL_RULE_KINDS] as const).map(
-              value => [value, kindLabels[value]] as const,
-            )}
+            options={(['amount', ...GOAL_RULE_KINDS] as const)
+              .filter(
+                value =>
+                  value !== 'schedule' ||
+                  areSchedulesEnabled ||
+                  savedRule?.kind === 'schedule',
+              )
+              .map(value => [value, kindLabels[value]] as const)}
             onChange={onChangeKind}
             style={controlStyle}
           />
