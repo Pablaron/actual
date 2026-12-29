@@ -26,8 +26,7 @@ export function GoalStatusText({
 }: GoalStatusTextProps) {
   const format = useFormat();
 
-  // An overspent category already says so in red
-  if (!target || balance < 0) {
+  if (!target) {
     return null;
   }
 
@@ -56,6 +55,11 @@ export function GoalStatusText({
         </Trans>
       </Text>
     );
+  }
+
+  // Its goal may be met, but an overspent category isn't full or on track
+  if (balance < 0) {
+    return null;
   }
 
   return (

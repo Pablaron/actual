@@ -138,6 +138,22 @@ test.describe('Budget', () => {
     await expect(row.getByTestId('fund-category')).toBeVisible();
   });
 
+  test('says what an overspent category needs, with or without money', async () => {
+    const row = budgetPage.budgetTable
+      .getByTestId('row')
+      .filter({ hasText: 'Clothing' })
+      .first();
+    await budgetPage.setBudgetedAmount('Mortgage', '0');
+    await budgetPage.setBudgetedAmount('Clothing', '0');
+    await budgetPage.setMonthlyGoal('Clothing', '500');
+    await expect(row.getByTestId('balance')).toContainText('-');
+    await expect(row.getByTestId('fund-category')).toBeVisible();
+
+    await budgetPage.setBudgetedAmount('Savings', '90000');
+    await expect(row.getByTestId('fund-category')).toHaveCount(0);
+    await expect(row.getByTestId('goal')).toContainText('500.00 to fund');
+  });
+
   test('sets a goal that fills a category up to a balance', async () => {
     const row = budgetPage.budgetTable
       .getByTestId('row')
