@@ -154,6 +154,35 @@ test.describe('Budget', () => {
     await expect(row.getByTestId('goal')).toContainText('500.00 to fund');
   });
 
+  test('says when a goal starts and lets it start sooner', async () => {
+    const row = budgetPage.budgetTable
+      .getByTestId('row')
+      .filter({ hasText: 'Savings' })
+      .first();
+    await budgetPage.setBudgetedAmount('Savings', '100');
+    await budgetPage.nextMonthButton.click();
+    await expect(row.getByTestId('budget')).not.toHaveText('100.00');
+    await row.hover();
+    await row.getByTestId('goal').getByRole('button').click();
+
+    const panel = page.getByTestId('goal-panel');
+    await panel.getByLabel('I need').fill('500');
+    await panel.getByLabel('Repeats').click();
+    await page.getByRole('button', { name: 'Every month' }).click();
+    await panel.getByRole('button', { name: /^(Only set|Set) goal$/ }).click();
+    await page.getByRole('button', { name: 'Previous month' }).click();
+
+    await expect(row.getByTestId('budget')).toHaveText('100.00');
+    await expect(row.getByTestId('goal-status')).toHaveText(/^Starts /);
+    await row.getByTestId('goal').getByRole('button').click();
+    await expect(panel.getByTestId('goal-this-month')).toContainText('0.00');
+
+    await panel.getByRole('button', { name: 'One month earlier' }).click();
+    await expect(panel.getByTestId('goal-this-month')).toContainText('500.00');
+    await panel.getByRole('button', { name: /^(Only set|Set) goal$/ }).click();
+    await expect(row.getByTestId('goal')).toContainText(/400\.00/);
+  });
+
   test('sets a goal that fills a category up to a balance', async () => {
     const row = budgetPage.budgetTable
       .getByTestId('row')

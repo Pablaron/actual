@@ -48,6 +48,7 @@ import { envelopeBudget } from '#spreadsheet/bindings';
 import {
   getCategoryGoal,
   getNextDueMonth,
+  getUpcomingStartMonth,
   GOAL_CADENCES,
   GOAL_RULE_KINDS,
   goalToTemplate,
@@ -92,7 +93,6 @@ type GoalEditorProps = {
 export function GoalEditor({ category, month, onClose }: GoalEditorProps) {
   const { t } = useTranslation();
   const format = useFormat();
-  const locale = useLocale();
   const { isNarrowWidth } = useResponsive();
   const dispatch = useDispatch();
   const showUndoNotice = useUndoNotice();
@@ -131,11 +131,19 @@ export function GoalEditor({ category, month, onClose }: GoalEditorProps) {
     const next = getNextDueMonth(savedGoal, month);
     return next < month ? month : next;
   });
+  const [startMonth, setStartMonth] = useState(
+    savedGoal?.cadence === 1 ? savedGoal.dueMonth : month,
+  );
   const [isSaving, setIsSaving] = useState(false);
 
   const amount = format.fromEdit(amountText);
   const goal: Goal | null =
-    amount != null && amount > 0 ? { amount, cadence, dueMonth } : null;
+    amount != null && amount > 0
+      ? { amount, cadence, dueMonth: cadence === 1 ? startMonth : dueMonth }
+      : null;
+  // A monthly goal starts right away, so only ask when it was set for later
+  const isStartShown =
+    cadence === 1 && getUpcomingStartMonth(categoryGoal, month) != null;
 
   const maxBalance = maxBalanceText ? format.fromEdit(maxBalanceText) : null;
   // A repeating or dated amount already stops once it is reached
@@ -149,7 +157,7 @@ export function GoalEditor({ category, month, onClose }: GoalEditorProps) {
       : [];
   const mainTemplate =
     kind === 'amount'
-      ? goal && goalToTemplate(goal, month)
+      ? goal && goalToTemplate(goal)
       : rule.displayType === kind
         ? rule.template
         : null;
@@ -168,8 +176,7 @@ export function GoalEditor({ category, month, onClose }: GoalEditorProps) {
     (savedGoal == null ||
       savedGoal.amount !== goal.amount ||
       savedGoal.cadence !== goal.cadence ||
-      (goal.cadence !== 1 &&
-        getNextDueMonth(savedGoal, month) !== goal.dueMonth));
+      getNextDueMonth(savedGoal, month) !== goal.dueMonth);
   const hasMaxBalanceChanged =
     (limits.length > 0 ? maxBalance : null) !== (savedMaxBalance ?? null);
   const hasChanged =
@@ -374,42 +381,23 @@ export function GoalEditor({ category, month, onClose }: GoalEditorProps) {
 
             {cadence !== 1 && (
               <Labelled label={cadence === 0 ? t('By') : t('Next due')}>
-                <View
-                  style={{
-                    ...controlStyle,
-                    padding: '0 4px',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    border: `1px solid ${theme.formInputBorder}`,
-                    backgroundColor: theme.tableBackground,
-                  }}
-                >
-                  <Button
-                    variant="bare"
-                    aria-label={t('One month earlier')}
-                    isDisabled={dueMonth <= month}
-                    onPress={() => setDueMonth(monthUtils.prevMonth(dueMonth))}
-                    style={{ padding: 8 }}
-                  >
-                    <SvgCheveronLeft width={18} height={18} />
-                  </Button>
-                  <Text
-                    data-testid="goal-due-month"
-                    aria-live="polite"
-                    style={{ fontWeight: 600 }}
-                  >
-                    {monthUtils.format(dueMonth, 'MMMM yyyy', locale)}
-                  </Text>
-                  <Button
-                    variant="bare"
-                    aria-label={t('One month later')}
-                    onPress={() => setDueMonth(monthUtils.nextMonth(dueMonth))}
-                    style={{ padding: 8 }}
-                  >
-                    <SvgCheveronRight width={18} height={18} />
-                  </Button>
-                </View>
+                <MonthStepper
+                  data-testid="goal-due-month"
+                  value={dueMonth}
+                  min={month}
+                  onChange={setDueMonth}
+                />
+              </Labelled>
+            )}
+
+            {isStartShown && (
+              <Labelled label={t('Starts')}>
+                <MonthStepper
+                  data-testid="goal-start-month"
+                  value={startMonth}
+                  min={month}
+                  onChange={setStartMonth}
+                />
               </Labelled>
             )}
           </>
@@ -518,6 +506,56 @@ export function GoalEditor({ category, month, onClose }: GoalEditorProps) {
         </View>
       </View>
     </form>
+  );
+}
+
+function MonthStepper({
+  value,
+  min,
+  onChange,
+  'data-testid': testId,
+}: {
+  value: string;
+  min: string;
+  onChange: (month: string) => void;
+  'data-testid': string;
+}) {
+  const { t } = useTranslation();
+  const locale = useLocale();
+
+  return (
+    <View
+      style={{
+        ...controlStyle,
+        padding: '0 4px',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        border: `1px solid ${theme.formInputBorder}`,
+        backgroundColor: theme.tableBackground,
+      }}
+    >
+      <Button
+        variant="bare"
+        aria-label={t('One month earlier')}
+        isDisabled={value <= min}
+        onPress={() => onChange(monthUtils.prevMonth(value))}
+        style={{ padding: 8 }}
+      >
+        <SvgCheveronLeft width={18} height={18} />
+      </Button>
+      <Text data-testid={testId} aria-live="polite" style={{ fontWeight: 600 }}>
+        {monthUtils.format(value, 'MMMM yyyy', locale)}
+      </Text>
+      <Button
+        variant="bare"
+        aria-label={t('One month later')}
+        onPress={() => onChange(monthUtils.nextMonth(value))}
+        style={{ padding: 8 }}
+      >
+        <SvgCheveronRight width={18} height={18} />
+      </Button>
+    </View>
   );
 }
 
