@@ -102,6 +102,7 @@ function SimpleExpenseCategoryMonth(props: CategoryMonthProps) {
             <Text style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
               <GoalStatusText
                 categoryGoal={categoryGoal}
+                month={month}
                 target={target}
                 budgeted={budgeted}
                 balance={balance}

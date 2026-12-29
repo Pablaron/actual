@@ -21,7 +21,7 @@ export type GoalCadence = (typeof GOAL_CADENCES)[number];
 export type Goal = {
   amount: IntegerAmount;
   cadence: GoalCadence;
-  /** The month the money is needed by. Unused by monthly goals. */
+  /** The month the money is needed by, or a monthly goal's first month. */
   dueMonth: string;
 };
 
@@ -157,7 +157,7 @@ export function getCategoryTemplates(category: CategoryEntity): Template[] {
   );
 }
 
-export function goalToTemplate(goal: Goal, month: string): Template {
+export function goalToTemplate(goal: Goal): Template {
   const amount = integerToAmount(goal.amount);
 
   if (goal.cadence === 1) {
@@ -167,7 +167,7 @@ export function goalToTemplate(goal: Goal, month: string): Template {
       priority: DEFAULT_PRIORITY,
       amount,
       period: { period: 'month', amount: 1 },
-      starting: monthUtils.firstDayOfMonth(month),
+      starting: monthUtils.firstDayOfMonth(goal.dueMonth),
     };
   }
 
@@ -211,7 +211,25 @@ export function getNextDueMonth(goal: Goal, month: string): string {
 
 /** Whether a one-off goal's month has already gone by. */
 export function isGoalOver(goal: Goal, month: string): boolean {
-  return isTemplateExpired(goalToTemplate(goal, month), month);
+  return isTemplateExpired(goalToTemplate(goal), month);
+}
+
+/** The month a goal starts asking for money, if that is after `month`. */
+export function getUpcomingStartMonth(
+  categoryGoal: CategoryGoal,
+  month: string,
+): string | null {
+  let startMonth: string | null = null;
+  if (categoryGoal.type === 'goal' && categoryGoal.goal.cadence === 1) {
+    startMonth = categoryGoal.goal.dueMonth;
+  } else if (
+    categoryGoal.type === 'rule' &&
+    categoryGoal.template.type === 'periodic' &&
+    categoryGoal.template.starting
+  ) {
+    startMonth = monthUtils.monthFromDate(categoryGoal.template.starting);
+  }
+  return startMonth != null && startMonth > month ? startMonth : null;
 }
 
 /** What the engine asks for in a month. */

@@ -82,6 +82,7 @@ export function SimpleExpenseCategoryRow({
           {!funding && (
             <GoalStatusText
               categoryGoal={getCategoryGoal(category)}
+              month={month}
               target={target}
               budgeted={budgeted}
               balance={balance}

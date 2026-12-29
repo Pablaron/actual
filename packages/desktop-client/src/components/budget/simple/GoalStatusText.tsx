@@ -2,17 +2,20 @@ import { Trans } from 'react-i18next';
 
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import * as monthUtils from '@actual-app/core/shared/months';
 import type { IntegerAmount } from '@actual-app/core/shared/util';
 import type { TransObjectLiteral } from '@actual-app/core/types/util';
 
 import { FinancialText } from '#components/FinancialText';
 import { useFormat } from '#hooks/useFormat';
+import { useLocale } from '#hooks/useLocale';
 
-import { getGoalStatus } from './goalModel';
+import { getGoalStatus, getUpcomingStartMonth } from './goalModel';
 import type { CategoryGoal, MonthTarget } from './goalModel';
 
 type GoalStatusTextProps = {
   categoryGoal: CategoryGoal;
+  month: string;
   target: MonthTarget | undefined;
   budgeted: IntegerAmount;
   balance: IntegerAmount;
@@ -20,14 +23,32 @@ type GoalStatusTextProps = {
 
 export function GoalStatusText({
   categoryGoal,
+  month,
   target,
   budgeted,
   balance,
 }: GoalStatusTextProps) {
   const format = useFormat();
+  const locale = useLocale();
 
   if (!target) {
     return null;
+  }
+
+  const startMonth = getUpcomingStartMonth(categoryGoal, month);
+  if (startMonth) {
+    return (
+      <Text data-testid="goal-status" style={{ color: theme.pageTextLight }}>
+        <Trans>
+          Starts{' '}
+          {
+            {
+              month: monthUtils.format(startMonth, 'MMM yyyy', locale),
+            } as TransObjectLiteral
+          }
+        </Trans>
+      </Text>
+    );
   }
 
   const status = getGoalStatus({

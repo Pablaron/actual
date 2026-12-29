@@ -6,6 +6,7 @@ import {
   getCategoryGoal,
   getGoalStatus,
   getNextDueMonth,
+  getUpcomingStartMonth,
   GOAL_CADENCES,
   goalToTemplate,
   isGoalOver,
@@ -24,7 +25,7 @@ describe('templatesToGoal', () => {
         cadence,
         dueMonth: cadence === 1 ? MONTH : '2027-06',
       };
-      expect(templatesToGoal([goalToTemplate(goal, MONTH)])).toEqual({
+      expect(templatesToGoal([goalToTemplate(goal)])).toEqual({
         type: 'goal',
         goal,
       });
@@ -34,10 +35,7 @@ describe('templatesToGoal', () => {
   it('reads a goal that stops at a balance', () => {
     const goal = { amount: 100, cadence: 1, dueMonth: MONTH } as const;
     expect(
-      templatesToGoal([
-        maxBalanceToTemplate(5000),
-        goalToTemplate(goal, MONTH),
-      ]),
+      templatesToGoal([maxBalanceToTemplate(5000), goalToTemplate(goal)]),
     ).toEqual({ type: 'goal', goal, maxBalance: 5000 });
   });
 
@@ -70,10 +68,7 @@ describe('templatesToGoal', () => {
   });
 
   it('leaves limits the panel cannot show to the advanced editor', () => {
-    const goal = goalToTemplate(
-      { amount: 100, cadence: 1, dueMonth: MONTH },
-      MONTH,
-    );
+    const goal = goalToTemplate({ amount: 100, cadence: 1, dueMonth: MONTH });
     const limit = maxBalanceToTemplate(5000);
     expect(templatesToGoal([{ ...limit, period: 'weekly' }, goal])).toEqual({
       type: 'advanced',
@@ -85,10 +80,11 @@ describe('templatesToGoal', () => {
   });
 
   it('leaves anything the panel cannot show to the advanced editor', () => {
-    const template = goalToTemplate(
-      { amount: 100, cadence: 1, dueMonth: MONTH },
-      MONTH,
-    );
+    const template = goalToTemplate({
+      amount: 100,
+      cadence: 1,
+      dueMonth: MONTH,
+    });
     expect(templatesToGoal([template, template])).toEqual({ type: 'advanced' });
     expect(
       templatesToGoal([{ type: 'refill', directive: 'template', priority: 1 }]),
@@ -99,7 +95,7 @@ describe('templatesToGoal', () => {
 describe('getCategoryGoal', () => {
   const category: CategoryEntity = { id: 'a', name: 'Food', group: 'g' };
   const goalDef = JSON.stringify([
-    goalToTemplate({ amount: 100, cadence: 1, dueMonth: MONTH }, MONTH),
+    goalToTemplate({ amount: 100, cadence: 1, dueMonth: MONTH }),
   ]);
 
   it('has no goal without a definition or with a broken one', () => {
@@ -182,6 +178,50 @@ describe('getGoalStatus', () => {
         balance: 10000,
       }),
     ).toEqual({ type: 'full' });
+  });
+});
+
+describe('getUpcomingStartMonth', () => {
+  const monthly = (dueMonth: string) =>
+    ({
+      type: 'goal',
+      goal: { amount: 25000, cadence: 1, dueMonth },
+    }) as const;
+
+  it('finds the start of a monthly goal that is still to come', () => {
+    expect(getUpcomingStartMonth(monthly('2027-01'), MONTH)).toBe('2027-01');
+  });
+
+  it('is null once the goal has started', () => {
+    expect(getUpcomingStartMonth(monthly(MONTH), MONTH)).toBeNull();
+    expect(getUpcomingStartMonth(monthly('2026-10'), MONTH)).toBeNull();
+  });
+
+  it('is null for a goal that is saved up by a month', () => {
+    expect(
+      getUpcomingStartMonth(
+        {
+          type: 'goal',
+          goal: { amount: 25000, cadence: 12, dueMonth: '2027-06' },
+        },
+        MONTH,
+      ),
+    ).toBeNull();
+  });
+
+  it('covers goals by the day or week', () => {
+    const categoryGoal = templatesToGoal([
+      {
+        type: 'periodic',
+        directive: 'template',
+        priority: 0,
+        amount: 10,
+        period: { period: 'week', amount: 1 },
+        starting: '2027-01-08',
+      },
+    ]);
+    expect(getUpcomingStartMonth(categoryGoal, MONTH)).toBe('2027-01');
+    expect(getUpcomingStartMonth(categoryGoal, '2027-01')).toBeNull();
   });
 });
 
