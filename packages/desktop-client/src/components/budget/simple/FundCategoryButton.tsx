@@ -74,7 +74,8 @@ export function FundCategoryButton({
         lineHeight: '17px',
         fontWeight: 600,
         backgroundColor: theme.accentSubtle,
-        color: theme.accentSubtleText,
+        // Stands out as under its goal, like the text shown without money
+        color: theme.templateNumberUnderFunded,
         ...style,
       }}
     >
